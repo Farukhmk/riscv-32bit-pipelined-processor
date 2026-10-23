@@ -238,8 +238,105 @@ target_13:
     bne t2, x0, fail_13    # if shadow load committed, t2 != 0
     li t6, (1 << 12)
     or s10, s10, t6
-    j finish_test
+    j test_14
 fail_13:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 14: JAL right after a taken branch (must be squashed)
+    # ----------------------------------------------------
+test_14:
+    li t1, 0
+    beq x0, x0, target_14       # taken branch
+    jal x0, shadow_target_14    # shadow JAL: MUST BE SQUASHED!
+    addi t1, t1, 100
+shadow_target_14:
+    addi t1, t1, 200            # if shadow JAL executed, t1 would change
+target_14:
+    bne t1, x0, fail_14         # t1 must remain 0
+    li t6, (1 << 13)
+    or s10, s10, t6
+    j test_15
+fail_14:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 15: JAL right after a load-use stall
+    # ----------------------------------------------------
+test_15:
+    li t0, 500
+    sw t0, 60(s0)
+    lw t1, 60(s0)
+    addi t2, t1, 50             # load-use stall dist 1!
+    jal x1, target_15           # JAL right after load-use consumer
+link_addr_15:
+    addi t2, t2, 999            # squashed sequential; link address = link_addr_15 (PC + 4)
+target_15:
+    li t3, 550
+    bne t2, t3, fail_15
+    la t4, link_addr_15
+    bne x1, t4, fail_15
+    li t6, (1 << 14)
+    or s10, s10, t6
+    j test_16
+fail_15:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 16: Back-to-back JALs
+    # ----------------------------------------------------
+test_16:
+    li t1, 10
+    jal x1, target_16a          # JAL 1
+    addi t1, t1, 999            # squashed
+target_16a:
+    jal x2, target_16b          # JAL 2 back-to-back!
+    addi t1, t1, 999            # squashed
+target_16b:
+    addi t1, t1, 20             # t1 = 30
+    li t2, 30
+    bne t1, t2, fail_16
+    li t6, (1 << 15)
+    or s10, s10, t6
+    j test_17
+fail_16:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 17: JAL with rd=x0 and rd!=x0
+    # ----------------------------------------------------
+test_17:
+    li t1, 55
+    jal x0, target_17_x0        # rd = x0
+    addi t1, t1, 999            # squashed
+target_17_x0:
+    bne x0, x0, fail_17         # x0 must remain 0
+    jal x3, target_17_rd        # rd = x3 != x0
+link_addr_17:
+    addi t1, t1, 999            # squashed sequential; link address = link_addr_17 (PC + 4)
+target_17_rd:
+    la t2, link_addr_17
+    bne x3, t2, fail_17         # x3 must hold link address (PC + 4)
+    li t6, (1 << 16)
+    or s10, s10, t6
+    j test_18
+fail_17:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 18: JAL to the next instruction
+    # ----------------------------------------------------
+test_18:
+    li t1, 77
+    jal x0, target_18_next      # jumps to immediately following instruction
+target_18_next:
+    addi t1, t1, 33             # t1 = 110
+    li t2, 110
+    bne t1, t2, fail_18
+    li t6, (1 << 17)
+    or s10, s10, t6
+    j finish_test
+fail_18:
     addi s11, s11, 1
 
 finish_test:

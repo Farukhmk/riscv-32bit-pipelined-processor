@@ -237,6 +237,10 @@ module rv32i_core_pipelined_full (
     // hazard / control
     logic        hazard_stall, hazard_stall_raw;
     logic        pc_write, if_id_stall, if_id_flush, id_ex_bubble, ex_mem_bubble;
+    // Fix 3B: JAL in ID stage
+    logic        is_jal_id, jal_taken_id;
+    logic [31:0] imm_j, jal_target_id;
+    logic [1:0]  pc_src_mux;
     // EX/MEM outputs (used by forwarding in EX)
     logic [31:0] alu_result_mem, store_data_mem, pc_plus4_mem;
     logic [4:0]  rd_mem;
@@ -277,10 +281,12 @@ module rv32i_core_pipelined_full (
 
     assign pc_plus4_if = pc_out + 32'd4;
 
+    assign pc_src_mux = redirect_taken_mem ? 2'b01 : (jal_taken_id ? 2'b10 : 2'b00);
+
     pc_reg u_pc (.clk(clk), .rst_n(rst_n), .pc_write(pc_write), .pc_next(pc_next), .pc_out(pc_out));
     pc_next_gen u_pcnext (
-        .pc_current(pc_out), .branch_target(redirect_target_mem), .jump_target(redirect_target_mem),
-        .pc_src({1'b0, redirect_taken_mem}), .pc_next(pc_next)
+        .pc_current(pc_out), .branch_target(redirect_target_mem), .jump_target(jal_target_id),
+        .pc_src(pc_src_mux), .pc_next(pc_next)
     );
 
     // CHANGED (M1): address = pc_out (a flop). instr_if is the BRAM output
@@ -296,9 +302,9 @@ module rv32i_core_pipelined_full (
 
     // ============ IF/ID ============
     logic [31:0] pc_id, pc_plus4_id, instr_id;
-    assign if_id_flush = redirect_taken_mem;      // branch/jump resolved in MEM -> kill wrong-path fetch
-    assign if_id_stall = hazard_stall;           // load-use stall
-    assign pc_write    = ~hazard_stall || redirect_taken_mem; // redirect always updates PC
+    assign if_id_flush = redirect_taken_mem || jal_taken_id;      // branch/jump in MEM or JAL in ID -> kill wrong-path fetch
+    assign if_id_stall = hazard_stall;                           // load-use stall
+    assign pc_write    = ~hazard_stall || redirect_taken_mem || jal_taken_id; // redirect always updates PC
     // Invariant (assert in simulation): hazard_stall and if_id_flush are never
     // both 1 - a stall needs a LOAD in EX, a flush needs a BRANCH/JUMP in EX.
 
@@ -335,6 +341,12 @@ module rv32i_core_pipelined_full (
         .branch(branch_id), .jump(jump_id), .jalr(jalr_id)
     );
 
+    // Fix 3B: JAL resolution in ID stage
+    assign is_jal_id     = (opcode_id == 7'b1101111);
+    assign imm_j         = {{12{instr_id[31]}}, instr_id[19:12], instr_id[20], instr_id[30:21], 1'b0};
+    assign jal_target_id = pc_id + imm_j;
+    assign jal_taken_id  = is_jal_id && !hazard_stall && !redirect_taken_mem && !redirect_taken_ex;
+
     // ============ ID/EX ============
     logic [31:0] pc_ex, pc_plus4_ex, rd1_ex, rd2_ex, imm_ext_ex;
     logic [4:0] rd_ex, rs1_ex, rs2_ex;
@@ -365,7 +377,7 @@ module rv32i_core_pipelined_full (
         .rd_f_in(rd_id), .rs1_f_in(rs1_id), .rs2_f_in(rs2_id), .funct3_in(funct3_id),
         .reg_we_in(reg_we_id), .alu_src_in(alu_src_id), .alu_a_src_in(alu_a_src_id), .mem_we_in(mem_we_id),
         .result_src_in(result_src_id), .alu_ctrl_in(alu_ctrl_id), .branch_in(branch_id),
-        .jump_in(jump_id), .jalr_in(jalr_id),
+        .jump_in(jalr_id), .jalr_in(jalr_id),
         .pc_out(pc_ex), .pc_plus4_out(pc_plus4_ex), .rd1_out(rd1_ex), .rd2_out(rd2_ex), .imm_ext_out(imm_ext_ex),
         .rd_f_out(rd_ex), .rs1_f_out(rs1_ex), .rs2_f_out(rs2_ex), .funct3_out(funct3_ex),
         .reg_we_out(reg_we_ex), .alu_src_out(alu_src_ex), .alu_a_src_out(alu_a_src_ex), .mem_we_out(mem_we_ex),

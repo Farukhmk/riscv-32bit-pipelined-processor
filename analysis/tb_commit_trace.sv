@@ -2,7 +2,8 @@
 
 module tb_commit_trace;
     parameter string TRACE_FILE = "commit_trace.log";
-    parameter bit IS_FIX2 = 1;
+    parameter string REG_FILE   = "regfile.dump";
+    parameter string MEM_FILE   = "dmem.dump";
     localparam logic [31:0] CONSOLE   = 32'hFFFF_FFF4;
     localparam logic [31:0] EXITREG   = 32'hFFFF_FFF8;
     localparam logic [31:0] FRAMESYNC = 32'hFFFF_FFFC;
@@ -68,7 +69,50 @@ module tb_commit_trace;
         store_addr_wb <= store_addr_mem;
         store_data_wb <= dut.store_data_mem;
 
-`ifdef FIX2
+`ifdef FIX3B
+        // Fix 3B: JAL redirect is in ID stage (dut.jal_taken_id), branch/JALR in MEM stage (dut.redirect_taken_mem)
+        if (dut.redirect_taken_mem) begin
+            v_mem <= 1'b0; // squashed by ex_mem_bubble
+            v_ex  <= 1'b0; // squashed by id_ex_bubble
+            v_id  <= 1'b0; // squashed by if_id_flush
+        end else if (dut.jal_taken_id) begin
+            v_mem          <= v_ex;
+            pc_mem         <= pc_ex;
+            instr_mem      <= instr_ex;
+            rd_mem_s       <= dut.rd_ex;
+            is_store_mem   <= dut.mem_we_mem;
+            store_addr_mem <= dut.alu_result_mem;
+
+            v_ex           <= v_id; // JAL advances into EX!
+            pc_ex          <= dut.pc_id;
+            instr_ex       <= dut.instr_id;
+
+            v_id           <= 1'b0; // one wrong-path instruction in IF squashed in ID
+        end else if (dut.hazard_stall) begin
+            v_mem          <= v_ex;
+            pc_mem         <= pc_ex;
+            instr_mem      <= instr_ex;
+            rd_mem_s       <= dut.rd_ex;
+            is_store_mem   <= dut.mem_we_mem;
+            store_addr_mem <= dut.alu_result_mem;
+
+            v_ex           <= 1'b0; // bubble inserted into EX
+            v_id           <= v_id; // stalled in ID
+        end else begin
+            v_mem          <= v_ex;
+            pc_mem         <= pc_ex;
+            instr_mem      <= instr_ex;
+            rd_mem_s       <= dut.rd_ex;
+            is_store_mem   <= dut.mem_we_mem;
+            store_addr_mem <= dut.alu_result_mem;
+
+            v_ex           <= v_id;
+            pc_ex          <= dut.pc_id;
+            instr_ex       <= dut.instr_id;
+
+            v_id           <= 1'b1;
+        end
+`elsif FIX2
         // Fix 2: branch redirect is in MEM stage (dut.redirect_taken_mem)
         if (dut.redirect_taken_mem) begin
             v_mem <= 1'b0; // squashed by ex_mem_bubble
@@ -140,13 +184,38 @@ module tb_commit_trace;
             $write("%c", dut.store_data_mem[7:0]);
 
         if (dut.mem_we_mem && dut.alu_result_mem == EXITREG) begin
+            int rfd, mfd;
             $fclose(trace_fd);
+
+            rfd = $fopen(REG_FILE, "w");
+            if (rfd) begin
+                for (int r = 0; r < 32; r++) begin
+                    $fdisplay(rfd, "x%02d: %08x", r, dut.u_rf.regs[r]);
+                end
+                $fclose(rfd);
+            end
+
+            mfd = $fopen(MEM_FILE, "w");
+            if (mfd) begin
+                for (int w = 0; w < 1024; w++) begin
+                    logic [31:0] wdata;
+                    wdata = {dut.u_dmem.g_bank[3].mem[w],
+                             dut.u_dmem.g_bank[2].mem[w],
+                             dut.u_dmem.g_bank[1].mem[w],
+                             dut.u_dmem.g_bank[0].mem[w]};
+                    $fdisplay(mfd, "word[%04d] @ %08x: %08x", w, w*4, wdata);
+                end
+                $fclose(mfd);
+            end
+
             $display("\n===============================");
             $display("COMMIT TRACE FINISHED");
             $display("EXIT code    : %0d", dut.store_data_mem);
             $display("Instructions : %0d", retired);
             $display("Cycles       : %0d", cycles);
             $display("Trace file   : %s", TRACE_FILE);
+            $display("Regfile dump : %s", REG_FILE);
+            $display("Memory dump  : %s", MEM_FILE);
             $display("===============================");
             $finish;
         end

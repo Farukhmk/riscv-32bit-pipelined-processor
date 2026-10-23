@@ -1,0 +1,189 @@
+set SCRIPT_DIR [file normalize [file dirname [info script]]]
+set RTL_DIR [file normalize "$SCRIPT_DIR/../.."]
+
+puts "=================================================="
+puts "Vivado Fix 3B Performance & Timing Closure Flow"
+puts "Target Device: xc7a100tcsg324-1"
+puts "Top Module:    rv32i_core_pipelined_full"
+puts "RTL Directory: $RTL_DIR"
+puts "Script Dir:    $SCRIPT_DIR"
+puts "=================================================="
+
+cd $SCRIPT_DIR
+
+set rtl_files [list \
+    "$RTL_DIR/alu.sv" \
+    "$RTL_DIR/branch_jump_unit.sv" \
+    "$RTL_DIR/control_unit.sv" \
+    "$RTL_DIR/data_mem_bram.sv" \
+    "$RTL_DIR/ex_mem_reg.sv" \
+    "$RTL_DIR/forwarding_unit.sv" \
+    "$RTL_DIR/gpio_leds.sv" \
+    "$RTL_DIR/hazard_detection_unit.sv" \
+    "$RTL_DIR/id_ex_reg.sv" \
+    "$RTL_DIR/if_id_reg.sv" \
+    "$RTL_DIR/imm_gen.sv" \
+    "$RTL_DIR/instr_decode_fields.sv" \
+    "$RTL_DIR/instr_mem_bram.sv" \
+    "$RTL_DIR/mem_wb_reg.sv" \
+    "$RTL_DIR/operand_muxes.sv" \
+    "$RTL_DIR/pc_next_gen.sv" \
+    "$RTL_DIR/pc_reg.sv" \
+    "$RTL_DIR/reg_file.sv" \
+    "$RTL_DIR/rv32i_core_pipelined_full.sv" \
+]
+
+proc generate_run_reports {out_dir target_period} {
+    puts "Generating reports in $out_dir for period $target_period ns..."
+    file mkdir $out_dir
+    
+    report_timing_summary -delay_type max -max_paths 10 -report_unconstrained -file "$out_dir/timing_summary.rpt"
+    report_timing -max_paths 10 -path_type full -file "$out_dir/worst_path.rpt"
+    report_timing -max_paths 50 -nworst 1 -unique_pins -delay_type max -file "$out_dir/top50.rpt"
+    report_utilization -file "$out_dir/utilization.rpt"
+    report_utilization -hierarchical -file "$out_dir/utilization_hier.rpt"
+    report_power -file "$out_dir/power.rpt"
+    
+    set failing_paths [get_timing_paths -max_paths 2000 -slack_less_than 0 -nworst 1 -unique_pins -delay_type max]
+    set num_failing [llength $failing_paths]
+    puts "TOTAL_FAILING_ENDPOINTS: $num_failing"
+    
+    set csv_file [open "$out_dir/failing_paths_classified.csv" "w"]
+    puts $csv_file "id,slack,datapath_delay,logic_delay,route_delay,logic_levels,start_cell,start_ref,start_pin,end_cell,end_ref,end_pin,start_type,end_type,family"
+    
+    set idx 0
+    foreach path $failing_paths {
+        incr idx
+        set slack [get_property SLACK $path]
+        set dp    [get_property DATAPATH_DELAY $path]
+        set logic [get_property DATAPATH_LOGIC_DELAY $path]
+        set route [get_property DATAPATH_NET_DELAY $path]
+        set levels [get_property LOGIC_LEVELS $path]
+        set start_pin [get_property STARTPOINT_PIN $path]
+        set end_pin   [get_property ENDPOINT_PIN $path]
+
+        set start_cell_obj [get_cells -of_objects [get_pins $start_pin]]
+        set end_cell_obj   [get_cells -of_objects [get_pins $end_pin]]
+
+        set start_cell [get_property NAME $start_cell_obj]
+        set start_ref  [get_property REF_NAME $start_cell_obj]
+        set end_cell   [get_property NAME $end_cell_obj]
+        set end_ref    [get_property REF_NAME $end_cell_obj]
+
+        if {[string match "*u_dmem*" $start_cell] || [string match "*dmem*" $start_cell]} {
+            set start_type "dmem"
+        } elseif {[string match "*u_rf*" $start_cell] || [string match "*regs_reg*" $start_cell]} {
+            set start_type "regfile"
+        } elseif {[string match "*u_idex*" $start_cell]} {
+            set start_type "idex"
+        } elseif {[string match "*u_exmem*" $start_cell]} {
+            set start_type "exmem"
+        } elseif {[string match "*u_memwb*" $start_cell]} {
+            set start_type "memwb"
+        } elseif {[string match "*u_ifid*" $start_cell]} {
+            set start_type "ifid"
+        } elseif {[string match "*u_pc*" $start_cell]} {
+            set start_type "pc_reg"
+        } else {
+            set start_type "$start_ref:$start_cell"
+        }
+
+        if {$end_ref eq "RAMB36E1" && [string match "*ADDR*" $end_pin]} {
+            if {[string match "*u_dmem*" $end_cell]} {
+                set end_type "dmem_addr"
+            } else {
+                set end_type "imem_addr"
+            }
+        } elseif {[string match "*u_ifid*" $end_cell]} {
+            if {[string match "*/R" $end_pin] || [string match "*/CLR" $end_pin]} {
+                set end_type "ifid_flush"
+            } else {
+                set end_type "ifid_data"
+            }
+        } elseif {[string match "*u_idex*" $end_cell]} {
+            if {[string match "*/R" $end_pin] || [string match "*/CLR" $end_pin]} {
+                set end_type "idex_flush"
+            } else {
+                set end_type "idex_data"
+            }
+        } elseif {[string match "*u_exmem*" $end_cell]} {
+            set end_type "exmem"
+        } elseif {[string match "*u_memwb*" $end_cell]} {
+            set end_type "memwb"
+        } elseif {[string match "*u_rf*" $end_cell]} {
+            set end_type "regfile"
+        } elseif {[string match "*u_pc*" $end_cell]} {
+            set end_type "pc_reg"
+        } elseif {[string match "*u_gpio*" $end_cell] || [string match "*led*" $end_cell]} {
+            set end_type "gpio_leds"
+        } else {
+            set end_type "$end_ref:$end_cell"
+        }
+
+        set fam "${start_type}->${end_type}"
+        puts $csv_file "$idx,$slack,$dp,$logic,$route,$levels,$start_cell,$start_ref,$start_pin,$end_cell,$end_ref,$end_pin,$start_type,$end_type,$fam"
+    }
+    close $csv_file
+}
+
+# ==============================================================================
+# RUN 1: Target 10.0 ns (100.000 MHz) with Best Flow
+# ==============================================================================
+puts "\n################################################################"
+puts "# RUN 1: Target 10.0 ns | synth + place (ExtraTimingOpt) + route (Explore)"
+puts "################################################################"
+create_project -in_memory -part xc7a100tcsg324-1
+
+foreach f $rtl_files {
+    read_verilog -sv $f
+}
+read_xdc "$SCRIPT_DIR/core_10ns.xdc"
+
+synth_design -top rv32i_core_pipelined_full -part xc7a100tcsg324-1
+write_checkpoint -force "$SCRIPT_DIR/post_synth_10ns.dcp"
+
+opt_design
+write_checkpoint -force "$SCRIPT_DIR/post_opt_10ns.dcp"
+
+place_design -directive ExtraTimingOpt
+phys_opt_design
+route_design -directive Explore
+phys_opt_design
+
+write_checkpoint -force "$SCRIPT_DIR/post_route_10ns.dcp"
+generate_run_reports "$SCRIPT_DIR/target_10ns" 10.000
+
+close_project
+
+# ==============================================================================
+# RUN 2: Target 11.0 ns (90.909 MHz) with Best Flow
+# ==============================================================================
+puts "\n################################################################"
+puts "# RUN 2: Target 11.0 ns | synth + place (ExtraTimingOpt) + route (Explore)"
+puts "################################################################"
+create_project -in_memory -part xc7a100tcsg324-1
+
+foreach f $rtl_files {
+    read_verilog -sv $f
+}
+read_xdc "$SCRIPT_DIR/core_11ns.xdc"
+
+synth_design -top rv32i_core_pipelined_full -part xc7a100tcsg324-1
+write_checkpoint -force "$SCRIPT_DIR/post_synth_11ns.dcp"
+
+opt_design
+write_checkpoint -force "$SCRIPT_DIR/post_opt_11ns.dcp"
+
+place_design -directive ExtraTimingOpt
+phys_opt_design
+route_design -directive Explore
+phys_opt_design
+
+write_checkpoint -force "$SCRIPT_DIR/post_route_11ns.dcp"
+generate_run_reports "$SCRIPT_DIR/target_11ns" 11.000
+
+close_project
+
+puts "\n=================================================="
+puts "ALL FIX 3B RUNS COMPLETED SUCCESSFULLY!"
+puts "=================================================="
