@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Fri Oct 23 20:02:17 2026
+# Process ID         : 15240
+# Current directory  : C:/Users/sharu/Desktop/riscv/fpgaimpimentation/baseline_results/fix3a
+# Command line       : vivado.exe -mode batch -source run_fix3a.tcl -notrace
+# Log file           : C:/Users/sharu/Desktop/riscv/fpgaimpimentation/baseline_results/fix3a/vivado.log
+# Journal file       : C:/Users/sharu/Desktop/riscv/fpgaimpimentation/baseline_results/fix3a\vivado.jou
+# Running On         : smk
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26200
+# Processor Detail   : 12th Gen Intel(R) Core(TM) i5-12450HX
+# CPU Frequency      : 2688 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 12
+# Host memory        : 12578 MB
+# Swap memory        : 6451 MB
+# Total Virtual      : 19030 MB
+# Available Virtual  : 3342 MB
+#-----------------------------------------------------------
+source run_fix3a.tcl -notrace

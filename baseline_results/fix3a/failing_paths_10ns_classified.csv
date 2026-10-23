@@ -1,0 +1,3 @@
+id,slack,datapath_delay,logic_delay,route_delay,logic_levels,start_cell,start_ref,start_pin,end_cell,end_ref,end_pin,start_type,end_type,family
+1,-0.340,10.298,2.102,8.196,8,u_exmem/rd_f_out_reg[1],FDRE,u_exmem/rd_f_out_reg[1]/C,u_exmem/alu_result_out_reg[18],FDRE,u_exmem/alu_result_out_reg[18]/D,exmem,exmem,exmem->exmem
+2,-0.026,9.982,1.912,8.070,8,u_idex/rs2_f_out_reg[4],FDRE,u_idex/rs2_f_out_reg[4]/C,u_exmem/alu_result_out_reg[17],FDRE,u_exmem/alu_result_out_reg[17]/D,idex,exmem,idex->exmem
