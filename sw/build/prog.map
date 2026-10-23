@@ -2,10 +2,10 @@
 Discarded input sections
 
  .riscv.attributes
-                0x00000000       0x1a /tmp/ccrhBmg1.o
- .comment       0x00000000       0x19 /tmp/ccYpeLRV.o
+                0x00000000       0x1a /tmp/ccT3cFnZ.o
+ .comment       0x00000000       0x19 /tmp/ccy5bePd.o
  .riscv.attributes
-                0x00000000       0x1c /tmp/ccYpeLRV.o
+                0x00000000       0x1c /tmp/ccy5bePd.o
 
 Memory Configuration
 
@@ -16,45 +16,44 @@ DMEM             0x10000000         0x00004000         rw
 
 Linker script and memory map
 
-LOAD /tmp/ccrhBmg1.o
-LOAD /tmp/ccYpeLRV.o
+LOAD /tmp/ccT3cFnZ.o
+LOAD /tmp/ccy5bePd.o
 LOAD /usr/lib/gcc/riscv64-unknown-elf/14.2.0/rv32i/ilp32/libgcc.a
 
-.text           0x00000000      0xce0
+.text           0x00000000      0xc58
  *(.text.init)
- .text.init     0x00000000       0x38 /tmp/ccrhBmg1.o
+ .text.init     0x00000000       0x38 /tmp/ccT3cFnZ.o
                 0x00000000                _start
  *(.text .text.*)
- .text          0x00000038        0x0 /tmp/ccrhBmg1.o
- .text          0x00000038      0x2ec /tmp/ccYpeLRV.o
- .text.startup  0x00000324      0x9bc /tmp/ccYpeLRV.o
-                0x00000324                main
+ .text          0x00000038        0x0 /tmp/ccT3cFnZ.o
+ .text          0x00000038      0x6e0 /tmp/ccy5bePd.o
+ .text.startup  0x00000718      0x540 /tmp/ccy5bePd.o
+                0x00000718                main
 
-.rodata         0x10000000      0x214
+.rodata         0x10000000       0xf0
  *(.rodata .rodata.* .srodata .srodata.*)
  .rodata.str1.4
-                0x10000000      0x1bf /tmp/ccYpeLRV.o
- *fill*         0x100001bf        0x1 
- .rodata        0x100001c0       0x54 /tmp/ccYpeLRV.o
-                0x10000214                        . = ALIGN (0x4)
+                0x10000000       0xc8 /tmp/ccy5bePd.o
+ .rodata        0x100000c8       0x28 /tmp/ccy5bePd.o
+                0x100000f0                        . = ALIGN (0x4)
 
-.rela.dyn       0x10000214        0x0
+.rela.dyn       0x100000f0        0x0
  .rela.text.init
-                0x10000214        0x0 /tmp/ccrhBmg1.o
+                0x100000f0        0x0 /tmp/ccT3cFnZ.o
 
-.data           0x10000214       0x14
+.data           0x100000f0        0x4
  *(.data .data.* .sdata .sdata.*)
- .data          0x10000214        0x0 /tmp/ccrhBmg1.o
- .data          0x10000214       0x14 /tmp/ccYpeLRV.o
-                0x10000228                        . = ALIGN (0x4)
+ .data          0x100000f0        0x0 /tmp/ccT3cFnZ.o
+ .data          0x100000f0        0x4 /tmp/ccy5bePd.o
+                0x100000f4                        . = ALIGN (0x4)
 
-.bss            0x10000228       0x6c
-                0x10000228                        _sbss = .
+.bss            0x100000f4      0x41c
+                0x100000f4                        _sbss = .
  *(.sbss .sbss.* .bss .bss.* COMMON)
- .bss           0x10000228        0x0 /tmp/ccrhBmg1.o
- .bss           0x10000228       0x6c /tmp/ccYpeLRV.o
-                0x10000294                        . = ALIGN (0x4)
-                0x10000294                        _ebss = .
+ .bss           0x100000f4        0x0 /tmp/ccT3cFnZ.o
+ .bss           0x100000f4      0x41c /tmp/ccy5bePd.o
+                0x10000510                        . = ALIGN (0x4)
+                0x10000510                        _ebss = .
                 0x10004000                        _stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
 
 /DISCARD/
@@ -66,4 +65,4 @@ OUTPUT(build/prog.elf elf32-littleriscv)
 .note.GNU-stack
                 0x00000000        0x0
  .note.GNU-stack
-                0x00000000        0x0 /tmp/ccYpeLRV.o
+                0x00000000        0x0 /tmp/ccy5bePd.o

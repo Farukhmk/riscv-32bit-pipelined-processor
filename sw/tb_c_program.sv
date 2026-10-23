@@ -27,7 +27,7 @@ module tb_c_program;
         if (v_mem && dut.result_src_mem == 2'b01) loads++;
         if (v_wb) retired++;
         v_wb  <= v_mem;
-        v_mem <= v_ex;
+        v_mem <= (dut.if_id_flush) ? 1'b0 : v_ex;
         v_ex  <= (dut.hazard_stall || dut.if_id_flush) ? 1'b0 : v_id;
         v_id  <= dut.hazard_stall ? v_id : (dut.if_id_flush ? 1'b0 : 1'b1);
 

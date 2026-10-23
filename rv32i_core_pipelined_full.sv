@@ -235,8 +235,8 @@ module rv32i_core_pipelined_full (
     // No functional change.
     // =========================================================================
     // hazard / control
-    logic        hazard_stall;
-    logic        pc_write, if_id_stall, if_id_flush, id_ex_bubble;
+    logic        hazard_stall, hazard_stall_raw;
+    logic        pc_write, if_id_stall, if_id_flush, id_ex_bubble, ex_mem_bubble;
     // EX/MEM outputs (used by forwarding in EX)
     logic [31:0] alu_result_mem, store_data_mem, pc_plus4_mem;
     logic [4:0]  rd_mem;
@@ -253,12 +253,34 @@ module rv32i_core_pipelined_full (
     logic [31:0] pc_target_ex;
     logic [1:0]  pc_src_ex;
 
+    // Fix 1: Register branch redirect at EX/MEM boundary (applied in MEM stage)
+    logic        redirect_taken_mem;
+    logic [31:0] redirect_target_mem;
+    logic        redirect_taken_ex;
+
+    assign redirect_taken_ex = (pc_src_ex != 2'b00);
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            redirect_taken_mem  <= 1'b0;
+            redirect_target_mem <= 32'b0;
+        end else begin
+            if (redirect_taken_mem) begin
+                redirect_taken_mem  <= 1'b0;
+                redirect_target_mem <= 32'b0;
+            end else begin
+                redirect_taken_mem  <= redirect_taken_ex;
+                redirect_target_mem <= pc_target_ex;
+            end
+        end
+    end
+
     assign pc_plus4_if = pc_out + 32'd4;
 
     pc_reg u_pc (.clk(clk), .rst_n(rst_n), .pc_write(pc_write), .pc_next(pc_next), .pc_out(pc_out));
     pc_next_gen u_pcnext (
-        .pc_current(pc_out), .branch_target(pc_target_ex), .jump_target(pc_target_ex),
-        .pc_src(pc_src_ex), .pc_next(pc_next)
+        .pc_current(pc_out), .branch_target(redirect_target_mem), .jump_target(redirect_target_mem),
+        .pc_src({1'b0, redirect_taken_mem}), .pc_next(pc_next)
     );
 
     // CHANGED (M1): address = pc_out (a flop). instr_if is the BRAM output
@@ -274,9 +296,9 @@ module rv32i_core_pipelined_full (
 
     // ============ IF/ID ============
     logic [31:0] pc_id, pc_plus4_id, instr_id;
-    assign if_id_flush = (pc_src_ex != 2'b00);   // branch/jump resolved in EX -> kill wrong-path fetch
+    assign if_id_flush = redirect_taken_mem;      // branch/jump resolved in MEM -> kill wrong-path fetch
     assign if_id_stall = hazard_stall;           // load-use stall
-    assign pc_write    = ~hazard_stall;          // freeze PC on load-use stall
+    assign pc_write    = ~hazard_stall || redirect_taken_mem; // redirect always updates PC
     // Invariant (assert in simulation): hazard_stall and if_id_flush are never
     // both 1 - a stall needs a LOAD in EX, a flush needs a BRANCH/JUMP in EX.
 
@@ -326,10 +348,14 @@ module rv32i_core_pipelined_full (
         .rs2_id(rs2_id),
         .rd_ex(rd_ex),
         .result_src_ex(result_src_ex),
-        .stall(hazard_stall)
+        .stall(hazard_stall_raw)
     );
 
-    assign id_ex_bubble = hazard_stall || if_id_flush;
+    // Suppress hazard stall if wrong-path instructions in EX/ID are being flushed
+    assign hazard_stall = hazard_stall_raw && !redirect_taken_mem;
+
+    assign id_ex_bubble = hazard_stall || redirect_taken_mem;
+    assign ex_mem_bubble = redirect_taken_mem;
 
     id_ex_reg u_idex (
         .clk(clk), .rst_n(rst_n), .bubble(id_ex_bubble),
@@ -388,7 +414,7 @@ module rv32i_core_pipelined_full (
 
     // ============ EX/MEM ============
     ex_mem_reg u_exmem (
-        .clk(clk), .rst_n(rst_n),
+        .clk(clk), .rst_n(rst_n), .bubble(ex_mem_bubble),
         .alu_result_in(alu_result_ex), .store_data_in(rd2_fwd), .pc_plus4_in(pc_plus4_ex),
         .rd_f_in(rd_ex), .funct3_in(funct3_ex), .reg_we_in(reg_we_ex), .mem_we_in(mem_we_ex),
         .result_src_in(result_src_ex),

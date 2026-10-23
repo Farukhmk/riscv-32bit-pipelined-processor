@@ -233,28 +233,18 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
     VL_DEBUG_IF(VL_DBG_MSGF("+    Vtb_c_program___024root___stl_sequent__TOP__0\n"); );
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Init
-    IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_target_ex;
-    tb_c_program__DOT__dut__DOT__pc_target_ex = 0;
-    IData/*31:0*/ tb_c_program__DOT__dut__DOT__instr_id;
-    tb_c_program__DOT__dut__DOT__instr_id = 0;
     CData/*2:0*/ tb_c_program__DOT__dut__DOT__imm_src_id;
     tb_c_program__DOT__dut__DOT__imm_src_id = 0;
     IData/*31:0*/ tb_c_program__DOT__dut__DOT__alu_a_ex;
     tb_c_program__DOT__dut__DOT__alu_a_ex = 0;
     IData/*31:0*/ tb_c_program__DOT__dut__DOT__alu_b_ex;
     tb_c_program__DOT__dut__DOT__alu_b_ex = 0;
-    CData/*1:0*/ tb_c_program__DOT__dut__DOT__forward_a;
-    tb_c_program__DOT__dut__DOT__forward_a = 0;
     CData/*1:0*/ tb_c_program__DOT__dut__DOT__forward_b;
     tb_c_program__DOT__dut__DOT__forward_b = 0;
-    IData/*31:0*/ tb_c_program__DOT__dut__DOT__rd1_fwd;
-    tb_c_program__DOT__dut__DOT__rd1_fwd = 0;
     IData/*31:0*/ tb_c_program__DOT__dut__DOT__mem_rdata_mem;
     tb_c_program__DOT__dut__DOT__mem_rdata_mem = 0;
     CData/*0:0*/ tb_c_program__DOT__dut__DOT____Vcellinp__u_dmem__we;
     tb_c_program__DOT__dut__DOT____Vcellinp__u_dmem__we = 0;
-    CData/*0:0*/ tb_c_program__DOT__dut__DOT__u_bju__DOT__taken;
-    tb_c_program__DOT__dut__DOT__u_bju__DOT__taken = 0;
     CData/*1:0*/ tb_c_program__DOT__dut__DOT__u_dmem__DOT__unnamedblk1__DOT__unnamedblk2__DOT__k;
     tb_c_program__DOT__dut__DOT__u_dmem__DOT__unnamedblk1__DOT__unnamedblk2__DOT__k = 0;
     IData/*31:0*/ tb_c_program__DOT__dut__DOT__u_dmem__DOT____VdfgExtracted_h6f8b6439__0;
@@ -293,7 +283,8 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
         vlSelfRef.tb_c_program__DOT__dut__DOT__funct7_id 
             = (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_if 
                >> 0x19U);
-        tb_c_program__DOT__dut__DOT__instr_id = vlSelfRef.tb_c_program__DOT__dut__DOT__instr_if;
+        vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
+            = vlSelfRef.tb_c_program__DOT__dut__DOT__instr_if;
         vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_id 
             = (0x1fU & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_if 
                         >> 0xfU));
@@ -305,7 +296,7 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
     } else {
         vlSelfRef.tb_c_program__DOT__dut__DOT__funct3_id = 0U;
         vlSelfRef.tb_c_program__DOT__dut__DOT__funct7_id = 0U;
-        tb_c_program__DOT__dut__DOT__instr_id = 0x13U;
+        vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id = 0x13U;
         vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_id = 0U;
         vlSelfRef.tb_c_program__DOT__dut__DOT__rs2_id = 0U;
         vlSelfRef.tb_c_program__DOT__dut__DOT__opcode_id = 0x13U;
@@ -313,9 +304,25 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
     vlSelfRef.tb_c_program__DOT__dut__DOT__u_rf__DOT__wr_en 
         = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_wb) 
            & (0U != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_wb)));
+    vlSelfRef.tb_c_program__DOT__dut__DOT__pc_next 
+        = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__redirect_taken_mem)
+            ? ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__redirect_taken_mem)
+                ? vlSelfRef.tb_c_program__DOT__dut__DOT__redirect_target_mem
+                : ((IData)(4U) + vlSelfRef.tb_c_program__DOT__dut__DOT__pc_out))
+            : ((IData)(4U) + vlSelfRef.tb_c_program__DOT__dut__DOT__pc_out));
     tb_c_program__DOT__dut__DOT____Vcellinp__u_dmem__we 
         = ((0xfffffffU != (vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_mem 
                            >> 4U)) & (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__mem_we_mem));
+    vlSelfRef.tb_c_program__DOT__dut__DOT__forward_a 
+        = ((((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_mem) 
+             & (0U != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_mem))) 
+            & ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_mem) 
+               == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_ex)))
+            ? 1U : ((((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_wb) 
+                      & (0U != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_wb))) 
+                     & ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_wb) 
+                        == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_ex)))
+                     ? 2U : 0U));
     tb_c_program__DOT__dut__DOT__forward_b = ((((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_mem) 
                                                 & (0U 
                                                    != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_mem))) 
@@ -330,32 +337,11 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
                                                       == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs2_ex)))
                                                    ? 2U
                                                    : 0U));
-    tb_c_program__DOT__dut__DOT__forward_a = ((((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_mem) 
-                                                & (0U 
-                                                   != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_mem))) 
-                                               & ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_mem) 
-                                                  == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_ex)))
-                                               ? 1U
-                                               : ((
-                                                   ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_wb) 
-                                                    & (0U 
-                                                       != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_wb))) 
-                                                   & ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_wb) 
-                                                      == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_ex)))
-                                                   ? 2U
-                                                   : 0U));
     tb_c_program__DOT__dut__DOT__u_dmem__DOT____VdfgRegularize_heb88662a_1_0 
         = ((vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__bank_rd
             [(3U & ((IData)(1U) + (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__off_r)))] 
             << 8U) | vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__bank_rd
            [vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__off_r]);
-    vlSelfRef.tb_c_program__DOT__dut__DOT__hazard_stall 
-        = ((1U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__result_src_ex)) 
-           & ((0U != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_ex)) 
-              & (((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_ex) 
-                  == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_id)) 
-                 | ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_ex) 
-                    == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs2_id)))));
     tb_c_program__DOT__dut__DOT__u_dmem__DOT__unnamedblk1__DOT__unnamedblk2__DOT__k 
         = (3U & (- vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_mem));
     vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__bank_wd[0U] 
@@ -412,6 +398,14 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
     vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__bank_wd[3U] 
         = (0xffU & (vlSelfRef.tb_c_program__DOT__dut__DOT__store_data_mem 
                     >> (0x1fU & VL_SHIFTL_III(5,32,32, (IData)(tb_c_program__DOT__dut__DOT__u_dmem__DOT__unnamedblk1__DOT__unnamedblk2__DOT__k), 3U))));
+    vlSelfRef.tb_c_program__DOT__dut__DOT__hazard_stall 
+        = ((~ (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__redirect_taken_mem)) 
+           & ((1U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__result_src_ex)) 
+              & ((0U != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_ex)) 
+                 & (((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_ex) 
+                     == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs1_id)) 
+                    | ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rd_ex) 
+                       == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__rs2_id))))));
     __Vtableidx1 = vlSelfRef.tb_c_program__DOT__dut__DOT__opcode_id;
     vlSelfRef.tb_c_program__DOT__dut__DOT__reg_we_id 
         = Vtb_c_program__ConstPool__TABLE_haef35db4_0
@@ -448,42 +442,45 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
             << 0x18U) | ((vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__bank_rd
                           [(3U & ((IData)(2U) + (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__off_r)))] 
                           << 0x10U) | (IData)(tb_c_program__DOT__dut__DOT__u_dmem__DOT____VdfgRegularize_heb88662a_1_0)));
+    vlSelfRef.tb_c_program__DOT__dut__DOT__id_ex_bubble 
+        = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__hazard_stall) 
+           | (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__redirect_taken_mem));
     vlSelfRef.tb_c_program__DOT__dut__DOT__imm_ext_id 
         = ((4U & (IData)(tb_c_program__DOT__dut__DOT__imm_src_id))
             ? ((2U & (IData)(tb_c_program__DOT__dut__DOT__imm_src_id))
                 ? 0U : ((1U & (IData)(tb_c_program__DOT__dut__DOT__imm_src_id))
-                         ? 0U : (((- (IData)((tb_c_program__DOT__dut__DOT__instr_id 
+                         ? 0U : (((- (IData)((vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                               >> 0x1fU))) 
                                   << 0x14U) | (((0xff000U 
-                                                 & tb_c_program__DOT__dut__DOT__instr_id) 
+                                                 & vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id) 
                                                 | (0x800U 
-                                                   & (tb_c_program__DOT__dut__DOT__instr_id 
+                                                   & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                                       >> 9U))) 
                                                | (0x7feU 
-                                                  & (tb_c_program__DOT__dut__DOT__instr_id 
+                                                  & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                                      >> 0x14U))))))
             : ((2U & (IData)(tb_c_program__DOT__dut__DOT__imm_src_id))
                 ? ((1U & (IData)(tb_c_program__DOT__dut__DOT__imm_src_id))
-                    ? (0xfffff000U & tb_c_program__DOT__dut__DOT__instr_id)
-                    : (((- (IData)((tb_c_program__DOT__dut__DOT__instr_id 
+                    ? (0xfffff000U & vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id)
+                    : (((- (IData)((vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                     >> 0x1fU))) << 0xcU) 
-                       | ((0x800U & (tb_c_program__DOT__dut__DOT__instr_id 
+                       | ((0x800U & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                      << 4U)) | ((0x7e0U 
-                                                 & (tb_c_program__DOT__dut__DOT__instr_id 
+                                                 & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                                     >> 0x14U)) 
                                                 | (0x1eU 
-                                                   & (tb_c_program__DOT__dut__DOT__instr_id 
+                                                   & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                                       >> 7U))))))
                 : ((1U & (IData)(tb_c_program__DOT__dut__DOT__imm_src_id))
-                    ? (((- (IData)((tb_c_program__DOT__dut__DOT__instr_id 
+                    ? (((- (IData)((vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                     >> 0x1fU))) << 0xcU) 
-                       | ((0xfe0U & (tb_c_program__DOT__dut__DOT__instr_id 
+                       | ((0xfe0U & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                      >> 0x14U)) | (0x1fU 
-                                                   & (tb_c_program__DOT__dut__DOT__instr_id 
+                                                   & (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                                       >> 7U))))
-                    : (((- (IData)((tb_c_program__DOT__dut__DOT__instr_id 
+                    : (((- (IData)((vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                                     >> 0x1fU))) << 0xcU) 
-                       | (tb_c_program__DOT__dut__DOT__instr_id 
+                       | (vlSelfRef.tb_c_program__DOT__dut__DOT__instr_id 
                           >> 0x14U)))));
     tb_c_program__DOT__dut__DOT__mem_rdata_mem = ((4U 
                                                    & (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__u_dmem__DOT__funct3_r))
@@ -533,31 +530,20 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
                 : ((2U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__result_src_wb))
                     ? vlSelfRef.tb_c_program__DOT__dut__DOT__pc_plus4_wb
                     : vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_wb)));
+    vlSelfRef.tb_c_program__DOT__dut__DOT__rd1_fwd 
+        = ((1U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__forward_a))
+            ? vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_mem
+            : ((2U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__forward_a))
+                ? vlSelfRef.tb_c_program__DOT__dut__DOT__reg_wd_wb
+                : vlSelfRef.tb_c_program__DOT__dut__DOT__rd1_ex));
     vlSelfRef.tb_c_program__DOT__dut__DOT__rd2_fwd 
         = ((1U == (IData)(tb_c_program__DOT__dut__DOT__forward_b))
             ? vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_mem
             : ((2U == (IData)(tb_c_program__DOT__dut__DOT__forward_b))
                 ? vlSelfRef.tb_c_program__DOT__dut__DOT__reg_wd_wb
                 : vlSelfRef.tb_c_program__DOT__dut__DOT__rd2_ex));
-    tb_c_program__DOT__dut__DOT__rd1_fwd = ((1U == (IData)(tb_c_program__DOT__dut__DOT__forward_a))
-                                             ? vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_mem
-                                             : ((2U 
-                                                 == (IData)(tb_c_program__DOT__dut__DOT__forward_a))
-                                                 ? vlSelfRef.tb_c_program__DOT__dut__DOT__reg_wd_wb
-                                                 : vlSelfRef.tb_c_program__DOT__dut__DOT__rd1_ex));
-    tb_c_program__DOT__dut__DOT__alu_b_ex = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_src_ex)
-                                              ? vlSelfRef.tb_c_program__DOT__dut__DOT__imm_ext_ex
-                                              : vlSelfRef.tb_c_program__DOT__dut__DOT__rd2_fwd);
-    tb_c_program__DOT__dut__DOT__pc_target_ex = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__jalr_ex)
-                                                  ? 
-                                                 (0xfffffffeU 
-                                                  & (vlSelfRef.tb_c_program__DOT__dut__DOT__imm_ext_ex 
-                                                     + tb_c_program__DOT__dut__DOT__rd1_fwd))
-                                                  : 
-                                                 (vlSelfRef.tb_c_program__DOT__dut__DOT__imm_ext_ex 
-                                                  + vlSelfRef.tb_c_program__DOT__dut__DOT__pc_ex));
     tb_c_program__DOT__dut__DOT__alu_a_ex = ((0U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_a_src_ex))
-                                              ? tb_c_program__DOT__dut__DOT__rd1_fwd
+                                              ? vlSelfRef.tb_c_program__DOT__dut__DOT__rd1_fwd
                                               : ((1U 
                                                   == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_a_src_ex))
                                                   ? 0U
@@ -565,7 +551,10 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
                                                  ((2U 
                                                    == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_a_src_ex))
                                                    ? vlSelfRef.tb_c_program__DOT__dut__DOT__pc_ex
-                                                   : tb_c_program__DOT__dut__DOT__rd1_fwd)));
+                                                   : vlSelfRef.tb_c_program__DOT__dut__DOT__rd1_fwd)));
+    tb_c_program__DOT__dut__DOT__alu_b_ex = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_src_ex)
+                                              ? vlSelfRef.tb_c_program__DOT__dut__DOT__imm_ext_ex
+                                              : vlSelfRef.tb_c_program__DOT__dut__DOT__rd2_fwd);
     vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_ex 
         = ((8U & (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_ctrl_ex))
             ? ((4U & (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__alu_ctrl_ex))
@@ -602,25 +591,9 @@ VL_ATTR_COLD void Vtb_c_program___024root___stl_sequent__TOP__0(Vtb_c_program___
     __Vtableidx2 = (((0U == vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_ex) 
                      << 4U) | ((8U & (vlSelfRef.tb_c_program__DOT__dut__DOT__alu_result_ex 
                                       << 3U)) | (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__funct3_ex)));
-    tb_c_program__DOT__dut__DOT__u_bju__DOT__taken 
+    vlSelfRef.tb_c_program__DOT__dut__DOT__u_bju__DOT__taken 
         = Vtb_c_program__ConstPool__TABLE_h12e66f01_0
         [__Vtableidx2];
-    vlSelfRef.tb_c_program__DOT__dut__DOT__pc_src_ex 
-        = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__jump_ex)
-            ? 2U : (((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__branch_ex) 
-                     & (IData)(tb_c_program__DOT__dut__DOT__u_bju__DOT__taken))
-                     ? 1U : 0U));
-    vlSelfRef.tb_c_program__DOT__dut__DOT__id_ex_bubble 
-        = ((IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__hazard_stall) 
-           | (0U != (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__pc_src_ex)));
-    vlSelfRef.tb_c_program__DOT__dut__DOT__pc_next 
-        = ((0U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__pc_src_ex))
-            ? ((IData)(4U) + vlSelfRef.tb_c_program__DOT__dut__DOT__pc_out)
-            : ((1U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__pc_src_ex))
-                ? tb_c_program__DOT__dut__DOT__pc_target_ex
-                : ((2U == (IData)(vlSelfRef.tb_c_program__DOT__dut__DOT__pc_src_ex))
-                    ? tb_c_program__DOT__dut__DOT__pc_target_ex
-                    : ((IData)(4U) + vlSelfRef.tb_c_program__DOT__dut__DOT__pc_out))));
 }
 
 VL_ATTR_COLD void Vtb_c_program___024root___eval_triggers__stl(Vtb_c_program___024root* vlSelf);
@@ -655,7 +628,10 @@ VL_ATTR_COLD void Vtb_c_program___024root___dump_triggers__act(Vtb_c_program___0
         VL_DBG_MSGF("         'act' region trigger index 0 is active: @(posedge tb_c_program.clk)\n");
     }
     if ((2ULL & vlSelfRef.__VactTriggered.word(0U))) {
-        VL_DBG_MSGF("         'act' region trigger index 1 is active: @([true] __VdlySched.awaitingCurrentTime())\n");
+        VL_DBG_MSGF("         'act' region trigger index 1 is active: @(negedge tb_c_program.rst_n)\n");
+    }
+    if ((4ULL & vlSelfRef.__VactTriggered.word(0U))) {
+        VL_DBG_MSGF("         'act' region trigger index 2 is active: @([true] __VdlySched.awaitingCurrentTime())\n");
     }
 }
 #endif  // VL_DEBUG
@@ -674,7 +650,10 @@ VL_ATTR_COLD void Vtb_c_program___024root___dump_triggers__nba(Vtb_c_program___0
         VL_DBG_MSGF("         'nba' region trigger index 0 is active: @(posedge tb_c_program.clk)\n");
     }
     if ((2ULL & vlSelfRef.__VnbaTriggered.word(0U))) {
-        VL_DBG_MSGF("         'nba' region trigger index 1 is active: @([true] __VdlySched.awaitingCurrentTime())\n");
+        VL_DBG_MSGF("         'nba' region trigger index 1 is active: @(negedge tb_c_program.rst_n)\n");
+    }
+    if ((4ULL & vlSelfRef.__VnbaTriggered.word(0U))) {
+        VL_DBG_MSGF("         'nba' region trigger index 2 is active: @([true] __VdlySched.awaitingCurrentTime())\n");
     }
 }
 #endif  // VL_DEBUG
@@ -714,9 +693,11 @@ VL_ATTR_COLD void Vtb_c_program___024root___ctor_var_reset(Vtb_c_program___024ro
     vlSelf->tb_c_program__DOT__dut__DOT__pc_out = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__pc_next = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__instr_if = VL_RAND_RESET_I(32);
-    vlSelf->tb_c_program__DOT__dut__DOT__pc_src_ex = VL_RAND_RESET_I(2);
+    vlSelf->tb_c_program__DOT__dut__DOT__redirect_taken_mem = VL_RAND_RESET_I(1);
+    vlSelf->tb_c_program__DOT__dut__DOT__redirect_target_mem = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__pc_id = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__pc_plus4_id = VL_RAND_RESET_I(32);
+    vlSelf->tb_c_program__DOT__dut__DOT__instr_id = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__opcode_id = VL_RAND_RESET_I(7);
     vlSelf->tb_c_program__DOT__dut__DOT__funct7_id = VL_RAND_RESET_I(7);
     vlSelf->tb_c_program__DOT__dut__DOT__rs1_id = VL_RAND_RESET_I(5);
@@ -750,6 +731,8 @@ VL_ATTR_COLD void Vtb_c_program___024root___ctor_var_reset(Vtb_c_program___024ro
     vlSelf->tb_c_program__DOT__dut__DOT__result_src_ex = VL_RAND_RESET_I(2);
     vlSelf->tb_c_program__DOT__dut__DOT__alu_ctrl_ex = VL_RAND_RESET_I(4);
     vlSelf->tb_c_program__DOT__dut__DOT__alu_result_ex = VL_RAND_RESET_I(32);
+    vlSelf->tb_c_program__DOT__dut__DOT__forward_a = VL_RAND_RESET_I(2);
+    vlSelf->tb_c_program__DOT__dut__DOT__rd1_fwd = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__rd2_fwd = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__alu_result_wb = VL_RAND_RESET_I(32);
     vlSelf->tb_c_program__DOT__dut__DOT__pc_plus4_wb = VL_RAND_RESET_I(32);
@@ -763,6 +746,7 @@ VL_ATTR_COLD void Vtb_c_program___024root___ctor_var_reset(Vtb_c_program___024ro
     }
     vlSelf->tb_c_program__DOT__dut__DOT__u_rf__DOT__wr_en = VL_RAND_RESET_I(1);
     vlSelf->tb_c_program__DOT__dut__DOT__u_ctrl__DOT__alu_op = VL_RAND_RESET_I(2);
+    vlSelf->tb_c_program__DOT__dut__DOT__u_bju__DOT__taken = VL_RAND_RESET_I(1);
     for (int __Vi0 = 0; __Vi0 < 4; ++__Vi0) {
         vlSelf->tb_c_program__DOT__dut__DOT__u_dmem__DOT__bank_addr[__Vi0] = VL_RAND_RESET_I(12);
     }
@@ -789,5 +773,7 @@ VL_ATTR_COLD void Vtb_c_program___024root___ctor_var_reset(Vtb_c_program___024ro
     for (int __Vi0 = 0; __Vi0 < 4096; ++__Vi0) {
         vlSelf->tb_c_program__DOT__dut__DOT__u_dmem__DOT__g_bank__BRA__3__KET____DOT__mem[__Vi0] = VL_RAND_RESET_I(8);
     }
+    vlSelf->__Vdly__tb_c_program__DOT__dut__DOT__redirect_taken_mem = VL_RAND_RESET_I(1);
     vlSelf->__Vtrigprevexpr___TOP__tb_c_program__DOT__clk__0 = VL_RAND_RESET_I(1);
+    vlSelf->__Vtrigprevexpr___TOP__tb_c_program__DOT__rst_n__0 = VL_RAND_RESET_I(1);
 }

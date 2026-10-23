@@ -32,7 +32,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_c_program___024root final : public Verila
         CData/*1:0*/ tb_c_program__DOT__dut__DOT__result_src_mem;
         CData/*4:0*/ tb_c_program__DOT__dut__DOT__rd_wb;
         CData/*0:0*/ tb_c_program__DOT__dut__DOT__reg_we_wb;
-        CData/*1:0*/ tb_c_program__DOT__dut__DOT__pc_src_ex;
+        CData/*0:0*/ tb_c_program__DOT__dut__DOT__redirect_taken_mem;
         CData/*6:0*/ tb_c_program__DOT__dut__DOT__opcode_id;
         CData/*6:0*/ tb_c_program__DOT__dut__DOT__funct7_id;
         CData/*4:0*/ tb_c_program__DOT__dut__DOT__rs1_id;
@@ -59,14 +59,18 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_c_program___024root final : public Verila
         CData/*1:0*/ tb_c_program__DOT__dut__DOT__alu_a_src_ex;
         CData/*1:0*/ tb_c_program__DOT__dut__DOT__result_src_ex;
         CData/*3:0*/ tb_c_program__DOT__dut__DOT__alu_ctrl_ex;
+        CData/*1:0*/ tb_c_program__DOT__dut__DOT__forward_a;
         CData/*1:0*/ tb_c_program__DOT__dut__DOT__result_src_wb;
         CData/*0:0*/ tb_c_program__DOT__dut__DOT__u_ifid__DOT__valid;
         CData/*0:0*/ tb_c_program__DOT__dut__DOT__u_rf__DOT__wr_en;
         CData/*1:0*/ tb_c_program__DOT__dut__DOT__u_ctrl__DOT__alu_op;
+        CData/*0:0*/ tb_c_program__DOT__dut__DOT__u_bju__DOT__taken;
         CData/*1:0*/ tb_c_program__DOT__dut__DOT__u_dmem__DOT__off_r;
         CData/*2:0*/ tb_c_program__DOT__dut__DOT__u_dmem__DOT__funct3_r;
+        CData/*0:0*/ __Vdly__tb_c_program__DOT__dut__DOT__redirect_taken_mem;
         CData/*0:0*/ __VstlFirstIteration;
         CData/*0:0*/ __Vtrigprevexpr___TOP__tb_c_program__DOT__clk__0;
+        CData/*0:0*/ __Vtrigprevexpr___TOP__tb_c_program__DOT__rst_n__0;
         CData/*0:0*/ __VactContinue;
         IData/*31:0*/ tb_c_program__DOT__delay_ms;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__alu_result_mem;
@@ -76,17 +80,20 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_c_program___024root final : public Verila
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_out;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_next;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__instr_if;
+        IData/*31:0*/ tb_c_program__DOT__dut__DOT__redirect_target_mem;
+    };
+    struct {
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_id;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_plus4_id;
+        IData/*31:0*/ tb_c_program__DOT__dut__DOT__instr_id;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__imm_ext_id;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_ex;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_plus4_ex;
-    };
-    struct {
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__rd1_ex;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__rd2_ex;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__imm_ext_ex;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__alu_result_ex;
+        IData/*31:0*/ tb_c_program__DOT__dut__DOT__rd1_fwd;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__rd2_fwd;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__alu_result_wb;
         IData/*31:0*/ tb_c_program__DOT__dut__DOT__pc_plus4_wb;
@@ -111,8 +118,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_c_program___024root final : public Verila
     VlDelayScheduler __VdlySched;
     VlTriggerScheduler __VtrigSched_hade99c77__0;
     VlTriggerVec<1> __VstlTriggered;
-    VlTriggerVec<2> __VactTriggered;
-    VlTriggerVec<2> __VnbaTriggered;
+    VlTriggerVec<3> __VactTriggered;
+    VlTriggerVec<3> __VnbaTriggered;
 
     // INTERNAL VARIABLES
     Vtb_c_program__Syms* const vlSymsp;
