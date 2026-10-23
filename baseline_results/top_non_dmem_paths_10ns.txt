@@ -1,0 +1,1 @@
+Rank | Slack (ns) | Datapath (ns) | Logic (ns) | Route (ns) | Levels | Startpin -> Endpin
