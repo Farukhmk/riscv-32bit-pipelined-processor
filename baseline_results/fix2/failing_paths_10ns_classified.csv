@@ -1,0 +1,6 @@
+id,slack,datapath_delay,logic_delay,route_delay,logic_levels,start_cell,start_ref,start_pin,end_cell,end_ref,end_pin,start_type,end_type,family
+1,-2.620,12.492,2.410,10.082,12,u_exmem/rd_f_out_reg[2],FDRE,u_exmem/rd_f_out_reg[2]/C,redirect_taken_mem_reg,FDCE,redirect_taken_mem_reg/D,exmem,FDCE:redirect_taken_mem_reg,exmem->FDCE:redirect_taken_mem_reg
+2,-0.349,10.187,1.912,8.275,8,u_exmem/rd_f_out_reg[2],FDRE,u_exmem/rd_f_out_reg[2]/C,u_exmem/alu_result_out_reg[19],FDRE,u_exmem/alu_result_out_reg[19]/D,exmem,exmem,exmem->exmem
+3,-0.169,10.022,1.875,8.147,8,u_exmem/rd_f_out_reg[2],FDRE,u_exmem/rd_f_out_reg[2]/C,u_exmem/alu_result_out_reg[20],FDRE,u_exmem/alu_result_out_reg[20]/D,exmem,exmem,exmem->exmem
+4,-0.028,9.866,1.877,7.989,8,u_exmem/rd_f_out_reg[2],FDRE,u_exmem/rd_f_out_reg[2]/C,u_exmem/alu_result_out_reg[17],FDRE,u_exmem/alu_result_out_reg[17]/D,exmem,exmem,exmem->exmem
+5,-0.015,9.823,1.877,7.946,8,u_exmem/rd_f_out_reg[2],FDRE,u_exmem/rd_f_out_reg[2]/C,u_exmem/alu_result_out_reg[12],FDRE,u_exmem/alu_result_out_reg[12]/D,exmem,exmem,exmem->exmem
