@@ -1,0 +1,4 @@
+scratch/
+*.dcp
+.Xil/
+sweep_work/
