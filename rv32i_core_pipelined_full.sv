@@ -325,7 +325,9 @@ module rv32i_core_pipelined_full (
         .rs1_id(rs1_id),
         .rs2_id(rs2_id),
         .rd_ex(rd_ex),
+        .rd_mem(rd_mem),
         .result_src_ex(result_src_ex),
+        .result_src_mem(result_src_mem),
         .stall(hazard_stall)
     );
 
@@ -359,15 +361,26 @@ module rv32i_core_pipelined_full (
         .forward_a(forward_a), .forward_b(forward_b)
     );
 
+    // Fix 2: registered WB forwarding to eliminate BRAM -> byte align -> EX forwarding path
+    logic [31:0] fwd_data_wb;
+    always_comb begin
+        unique case (result_src_wb)
+            2'b00:   fwd_data_wb = alu_result_wb;
+            2'b01:   fwd_data_wb = mem_rdata_wb;   // registered in mem_wb_reg!
+            2'b10:   fwd_data_wb = pc_plus4_wb;
+            default: fwd_data_wb = alu_result_wb;
+        endcase
+    end
+
     always_comb begin
         unique case (forward_a)
             2'b01:   rd1_fwd = alu_result_mem;
-            2'b10:   rd1_fwd = reg_wd_wb;
+            2'b10:   rd1_fwd = fwd_data_wb;
             default: rd1_fwd = rd1_ex;
         endcase
         unique case (forward_b)
             2'b01:   rd2_fwd = alu_result_mem;
-            2'b10:   rd2_fwd = reg_wd_wb;
+            2'b10:   rd2_fwd = fwd_data_wb;
             default: rd2_fwd = rd2_ex;
         endcase
     end

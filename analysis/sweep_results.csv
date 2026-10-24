@@ -1,0 +1,16 @@
+ablation-fix2-alone,14.0,ExtraTimingOpt,0.220,0.0,0,1039,519,0.138
+ablation-fix2-alone,13.5,ExtraTimingOpt,0.169,0.0,0,1064,519,0.142
+ablation-fix2-alone,13.0,ExtraTimingOpt,0.330,0.0,0,1068,519,0.144
+ablation-fix2-alone,12.5,ExtraTimingOpt,0.132,0.0,0,1075,519,0.146
+ablation-fix2-alone,12.0,ExtraTimingOpt,-0.017,-0.017,1,1078,519,0.149
+ablation-fix2-alone,12.5,Default,0.017,0.0,0,1078,519,0.146
+ablation-fix2-alone,15.0,Default,0.669,0.0,0,1026,519,0.135
+ablation-fix2-alone,12.5,Explore,0.009,0.0,0,1078,519,0.146
+ablation-fix2-alone,12.0,Default,0.006,0.0,0,1083,519,0.148
+ablation-fix2-alone,12.0,Explore,0.009,0.0,0,1083,519,0.148
+ablation-fix2-alone,11.5,ExtraTimingOpt,-0.111,-1.792999999999999,27,1088,519,0.149
+ablation-fix2-alone,11.5,Default,0.008,0.0,0,1081,519,0.151
+ablation-fix2-alone,11.5,Explore,-0.079,-0.24800000000000003,5,1087,519,0.150
+ablation-fix2-alone,11.0,ExtraTimingOpt,-0.338,-7.387999999999998,59,1085,519,0.152
+ablation-fix2-alone,11.0,Default,-0.937,-67.92999999999996,119,1086,522,0.154
+ablation-fix2-alone,11.0,Explore,-0.795,-59.57600000000003,119,1082,524,0.154
