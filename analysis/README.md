@@ -1,130 +1,129 @@
 # Analysis & Profiling Infrastructure
 
-This directory contains standalone, non-intrusive analysis, verification, and profiling scripts used to inspect and characterize the RV32I pipelined core across variants (`v0_baseline`, `fix1-registered-branch-redirect`, `fix2-registered-load-forwarding`, `fix3a-branch-comparator`, `fix3b-decode-jal`).
+This directory contains standalone, non-intrusive analysis, verification, profiling, and physical synthesis scripts used to inspect, verify, and characterize the RV32I pipelined core across all six variants:
+1. `v0_baseline`
+2. `fix1-registered-branch-redirect`
+3. `fix2-registered-load-forwarding`
+4. `fix3a-branch-comparator`
+5. `fix3b-decode-jal`
+6. `fix3b2-no-ex-dependency` (Fix 3B')
 
-Per strict project rules, **no existing testbench checks were modified**. All instrumentation is contained within separate testbenches and wrapper harnesses located in `analysis/`.
+Per strict project guidelines, **no existing testbench checks were modified**. All verification and profiling instrumentation is contained within standalone testbenches and automated wrapper harnesses located in `analysis/`.
 
 ---
 
-## Files & Scripts
+## Master Result Files & Locations
 
-### 1. `run_section_a.sh`
-* **Purpose**: Compiles and executes `tb_forwarding_rs1` and `tb_forwarding_all` across all three core variants (`baseline`, `fix1`, `fix2`) using identical hex files.
-* **Outputs**: Formatted console output showing exit codes, register printouts (`x1`..`x8`), and pass/fail determinations.
-* **How to Rerun Manually**:
+| File | Path | Description |
+|:---|:---|:---|
+| **`final_results.md`** | `final_results.md` (root) | Comprehensive final synthesis & implementation report containing the unified master table, limiting path analysis, power comparison at 66.67 MHz, and throughput synthesis across all six variants. |
+| **`final_results.csv`** | `analysis/final_results.csv` | Machine-readable master summary table across all six variants (Fmax best/all-3-pass, CPI, MIPS, LUT, FF, power at 66.67 MHz, limiting path, worst path start/end/RTL). |
+| **`workload_results.md`** | `workload_results.md` (root) | In-depth workload profiling report covering Dhrystone 2.1 (500 runs) and Snake across all six variants, including the formal derivation of the +4 startup/termination term and CoreMark BRAM fit assessment. |
+| **`workload_results.csv`** | `analysis/workload_results.csv` | Raw cycle accounting and profiling metrics for Dhrystone and Snake across all six variants (12 runs total, all Gap = 0). |
+| **`sweep_results.csv`** | `analysis/sweep_results.csv` | Exhaustive database of all 73 Vivado synthesis, place, and route runs across all periods and directives. |
+| **`fix3b2_results.md`** | `fix3b2_results.md` (root) | Detailed evaluation note and frequency sweep results for Fix 3B'. |
+| **`fix3b2_design_note.md`**| `fix3b2_design_note.md` (root) | Architectural and cycle-by-cycle justification for eliminating `!redirect_taken_ex`. |
+| **`fix3b_diagnosis.md`** | `fix3b_diagnosis.md` (root) | Root-cause timing and dependency diagnosis of the Fix 3B frequency regression. |
+
+---
+
+## Scripts & Reproduction Guide
+
+### 1. Workload Profiling Suite (`run_workload_sweep.sh` & `tb_workload_profile.sv`)
+* **Purpose**: Compiles bare-metal Dhrystone 2.1 (`sw/dhrystone.c`) and Snake (`sw/snake.c`), runs both benchmarks across all six core variants in Verilator, monitors retired instructions, load-use stalls, taken branches/jumps, computes console output CRC32 hashes, and validates exact cycle accounting reconciliation ($N_{\text{inst}} + N_{\text{stalls}} + N_{\text{penalty}} + 4 = N_{\text{cycles}}$, $Gap = 0$).
+* **Outputs**: `analysis/workload_results.csv` and detailed logs in `analysis/scratch/workloads/`.
+* **How to Rerun Manually (WSL)**:
   ```bash
   cd analysis
-  ./run_section_a.sh
+  ./run_workload_sweep.sh
   ```
 
-### 2. `run_commit_traces.sh` & `tb_commit_trace.sv`
-* **Purpose**: Generates and diffs cycle-by-cycle architectural commit traces (PC, instruction, rd, write data, store addr, store data) for every retired instruction in `tests.c` and `snake.c` between `v0_baseline`, `fix2`, and `fix3b`.
-* **Outputs**: Diff logs in `analysis/scratch/` confirming 100% bit-for-bit equivalence across all 11,555,161 retired instructions.
-* **How to Rerun Manually**:
+### 2. Directed Hazard Verification Suite (`run_fix3b2_validation.sh` & `tb_hazard_test.sv`)
+* **Purpose**: Executes the 22-test self-checking directed hazard verification suite (exercising load-use at distances 1/2/3, store-data hazards, branch/JALR dependencies, back-to-back branches/jumps, shadow JAL squashing, and bypass logic) across variants. Also runs bit-for-bit commit-trace equivalence checks for `tests.c` (43/43 pass) and `snake.c`.
+* **Outputs**: Formatted console pass/fail summary and execution logs in `analysis/scratch/`.
+* **How to Rerun Manually (WSL)**:
+  ```bash
+  cd analysis
+  ./run_fix3b2_validation.sh
+  ```
+
+### 3. Vivado Single-Point Runner (`run_point.tcl`)
+* **Purpose**: Fully automated Vivado Tcl script that runs a single `(variant, period, directive)` point using the reference implementation flow (`synth_design`, `opt_design`, `place_design -directive <d>`, `phys_opt_design`, `route_design -directive Explore`, post-route `phys_opt_design`). Synthesizes from RTL on first run or reuses `post_opt_${period}ns.dcp` across directives.
+* **Outputs**: Detailed timing, utilization, and power reports under `analysis/sweep_work/<variant>/target_${period}ns_${directive}/` and appends row to `analysis/sweep_results.csv`.
+* **How to Run Manually (PowerShell)**:
+  ```powershell
+  # Example: Run fix3b2 at 8.0 ns with ExtraTimingOpt
+  vivado -mode batch -source analysis/run_point.tcl -tclargs -variant fix3b2 -period 8.0 -directive ExtraTimingOpt
+  ```
+
+### 4. Vivado Parallel Batch Runner (`run_part2_batches.ps1`)
+* **Purpose**: Launches up to 3 Vivado implementation runs in parallel for missing table points, monitoring process exit codes and orchestrating multi-directive evaluation.
+* **Outputs**: Console logs and report directories in `analysis/sweep_work/`.
+* **How to Run Manually (PowerShell)**:
+  ```powershell
+  cd analysis
+  powershell -ExecutionPolicy Bypass -File run_part2_batches.ps1
+  ```
+
+### 5. Automated Frequency Sweep Suite (`run_sweep.tcl`, `run_sweep.ps1`, `run_sweep.sh`)
+* **Purpose**: Automated downward frequency sweep driver across standard periods (`15.0, 14.0, 13.0, 12.0, 11.0, 10.0, 9.5, 9.0, 8.5 ns`). Halts at the first failing period per variant and evaluates placement directive spreads (`ExtraTimingOpt`, `Explore`, `Default`) for best passing and first failing points.
+* **How to Run Manually**:
+  * In PowerShell:
+    ```powershell
+    cd analysis
+    .\run_sweep.ps1 -Variant fix3b2
+    ```
+  * In WSL:
+    ```bash
+    cd analysis
+    ./run_sweep.sh fix3b2
+    ```
+
+### 6. Architectural Commit Trace Generator (`run_commit_traces.sh` & `tb_commit_trace.sv`)
+* **Purpose**: Generates and diffs cycle-by-cycle architectural commit traces (PC, instruction, rd, write data, store addr, store data) for every retired instruction in `tests.c` and `snake.c`.
+* **How to Run Manually (WSL)**:
   ```bash
   cd analysis
   ./run_commit_traces.sh
   ```
 
-### 3. `run_hazard_test.sh`, `hazard_test.S`, & `tb_hazard_test.sv`
-* **Purpose**: Directed self-checking hazard verification suite exercising 18 distinct hazard scenarios:
-  - Load -> ALU consumer at distance 1, 2, 3
-  - Load -> Store-data (SW rs2) at distance 1, 2
-  - Load -> Branch operand (BEQ/BNE/BLT) at distance 1, 2, 3
-  - Load -> JALR rs1 at distance 1, 2
-  - Back-to-back dependent ALU operations
-  - Branch immediately after branch
-  - Load in the shadow of a taken branch
-  - **(Fix 3B Extension)** JAL right after a taken branch (must be squashed)
-  - **(Fix 3B Extension)** JAL right after a load-use stall (stalled JAL redirects once)
-  - **(Fix 3B Extension)** Back-to-back JALs (JAL target is another JAL)
-  - **(Fix 3B Extension)** JAL link address: `rd=x0` vs `rd!=x0` (`PC+4`)
-  - **(Fix 3B Extension)** JAL with zero offset / jump to next instruction
-* **Outputs**: Pass/Fail breakdown for all 18 hazard cases on both baseline and fix3b.
-* **How to Rerun Manually**:
-  ```bash
-  cd analysis
-  ./run_hazard_test.sh
-  ```
-
-### 4. `run_profile_snake_v2.sh` & `tb_profile_snake_v2.sv`
-* **Purpose**: Reconciled branch profiling testbench attached strictly to WB retirement (`v_wb == 1`), eliminating wrong-path EX phantom samples on Fix 2 / Fix 3A.
-* **Outputs**: Reconciled branch and jump tables matching hardware redirect flushes (2,248,192 events, 6,744,576 penalty cycles) with zero discrepancy.
-* **How to Rerun Manually**:
-  ```bash
-  cd analysis
-  ./run_profile_snake_v2.sh
-  ```
-
-### 5. `run_profile_snake_fix3b.sh` & `tb_profile_snake_fix3b.sv`
-* **Purpose**: Profiling testbench for Fix 3B measuring decode-stage JAL redirect latencies, load-use stalls, branch flushes, and total runtime on `snake.c`.
-* **Outputs**: Confirms exact cycle count of 20,407,718 (saving exactly 2 cycles per JAL x 393,240 = 786,480 cycles vs Fix 2/3A), effective CPI of 1.766113, and zero discrepancy against prediction.
-* **How to Rerun Manually**:
-  ```bash
-  cd analysis
-  ./run_profile_snake_fix3b.sh
-  ```
-
-### 6. `extract_variants.sh`
-* **Purpose**: Safely extracts the exact 19 SystemVerilog RTL source files for each variant into isolated scratch directories (`analysis/sweep_work/<variant>/rtl/`) without checking out branches in the main tree.
-* **How to Rerun Manually**:
+### 7. Core Variant RTL Extractor (`extract_variants.sh`)
+* **Purpose**: Safely extracts isolated RTL source directories into `analysis/sweep_work/<variant>/rtl/` using git worktrees/archives without switching branches in the main working tree.
+* **How to Run Manually (WSL)**:
   ```bash
   cd analysis
   ./extract_variants.sh
   ```
 
-### 7. `verify_snake_cycles.sh`
-* **Purpose**: Re-executes the full `snake.c` benchmark (11,555,161 instructions) across all five variants in Verilator, verifying exact cycle counts and CPI:
-  - `v0_baseline`: 17,333,139 cycles (1.500034 CPI)
-  - `fix1`: 19,581,331 cycles (1.694596 CPI)
-  - `fix2`: 21,194,198 cycles (1.834176 CPI)
-  - `fix3a`: 21,194,198 cycles (1.834176 CPI)
-  - `fix3b`: 20,407,718 cycles (1.766113 CPI)
-* **How to Rerun Manually**:
-  ```bash
-  cd analysis
-  ./verify_snake_cycles.sh
-  ```
-
-### 8. `run_sweep.tcl`, `run_sweep.ps1`, & `run_sweep.sh`
-* **Purpose**: Unified Vivado frequency sweep driver implementing the standard performance flow (`synth_design`, `place_design -directive ExtraTimingOpt`, `phys_opt_design`, `route_design -directive Explore`, post-route `phys_opt_design`) across periods `15.0, 14.0, 13.0, 12.0, 11.0, 10.0, 9.5, 9.0, 8.5 ns`. Halts at the first failing period per variant, and evaluates placement directive spreads (`ExtraTimingOpt`, `Explore`, `Default`) for the best met and first failing periods.
-* **Outputs**: `analysis/sweep_results.csv` and detailed reports under `analysis/sweep_work/<variant>/`.
-* **How to Rerun Manually**:
-  * In PowerShell:
-    ```powershell
-    cd analysis
-    .\run_sweep.ps1                # runs all variants
-    .\run_sweep.ps1 -Variant fix3a # runs single variant
-    ```
-  * In WSL / Bash:
-    ```bash
-    cd analysis
-    ./run_sweep.sh                 # runs all variants
-    ./run_sweep.sh fix3a           # runs single variant
-    ```
-
 ---
 
-## Directory Structure
+## Directory Organization
+
 ```text
 analysis/
-├── README.md                      # This documentation file
-├── run_section_a.sh               # Automated Section A runner for 3x2 matrix
+├── README.md                      # This master documentation file
+├── final_results.csv              # Machine-readable master table (all 6 variants)
+├── sweep_results.csv              # Full database of all 73 Vivado implementation runs
+├── workload_results.csv           # Reconciled cycle accounting data for Dhrystone & Snake
+├── run_workload_sweep.sh          # Driver script for multi-benchmark profiling
+├── tb_workload_profile.sv         # Cycle-accurate profiling testbench with CRC32
+├── run_point.tcl                  # Single-point Vivado implementation script
+├── run_part2_batches.ps1          # Parallel Vivado batch orchestrator
+├── run_sweep.tcl                  # Full Vivado frequency sweep driver
+├── run_sweep.ps1                  # PowerShell wrapper for run_sweep.tcl
+├── run_sweep.sh                   # Bash wrapper for run_sweep.tcl
+├── run_fix3b2_validation.sh       # 22-case hazard & commit trace validation runner
+├── hazard_test_fix3b2.S           # Assembly test with 22 hazard test cases
+├── tb_hazard_test.sv              # Testbench harness for directed hazard verification
+├── run_commit_traces.sh           # Commit trace comparator harness
 ├── tb_commit_trace.sv             # Architectural commit trace monitor
-├── run_commit_traces.sh           # Runner and diff generator for commit traces
-├── hazard_test.S                  # Directed hazard assembly test (18 test cases)
-├── tb_hazard_test.sv              # Self-checking testbench harness for hazard test
-├── run_hazard_test.sh             # Runner for directed hazard tests
-├── tb_profile_snake_v2.sv         # Reconciled WB retirement profiling testbench (Fix 2/3A)
-├── run_profile_snake_v2.sh        # Simulation runner for reconciled profiling
-├── tb_profile_snake_fix3b.sv      # Fix 3B profile monitor (JAL decode in ID)
-├── run_profile_snake_fix3b.sh     # Simulation runner for Fix 3B profiling
-├── extract_variants.sh            # Extracts RTL for each variant without checking out branches
-├── verify_snake_cycles.sh         # Re-runs snake.c cycle verification across all 5 variants
-├── run_sweep.tcl                  # Vivado Tcl sweep driver script
-├── run_sweep.ps1                  # PowerShell wrapper for Vivado sweep
-├── run_sweep.sh                   # Bash wrapper for Vivado sweep
-├── sweep_results.csv              # Machine-readable sweep data across all runs
-├── sweep_work/                    # Working directory holding RTL, reports, and DCPs per variant
+├── extract_variants.sh            # Safe RTL extractor script (no branch checkouts)
+├── sweep_work/                    # Working directory holding RTL, reports, and DCPs
+│   ├── v0_baseline/               # Baseline reports and checkpoints
+│   ├── fix1/                      # Fix 1 reports and checkpoints
+│   ├── fix2/                      # Fix 2 reports and checkpoints
+│   ├── fix3a/                     # Fix 3A reports and checkpoints
+│   ├── fix3b/                     # Fix 3B reports and checkpoints
+│   └── fix3b2/                    # Fix 3B' reports and checkpoints
 └── scratch/                       # Working directory for simulation isolates and traces
 ```
