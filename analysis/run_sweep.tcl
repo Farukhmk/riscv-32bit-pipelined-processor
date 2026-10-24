@@ -31,8 +31,18 @@ if {[info exists argv] && [llength $argv] > 0} {
             set target_variants [list [lindex $argv [expr {$i + 1}]]]
             puts "Targeting single variant: $target_variants"
         }
-        if {[lindex $argv $i] eq "-periods" && [expr {$i + 1}] < [llength $argv]} {
-            set periods [split [lindex $argv [expr {$i + 1}]] " "]
+        if {[lindex $argv $i] eq "-periods"} {
+            set periods [list]
+            for {set j [expr {$i + 1}]} {$j < [llength $argv]} {incr j} {
+                set val [lindex $argv $j]
+                if {[string match "-*" $val]} break
+                set val [string map {, { }} $val]
+                foreach item [split $val " "] {
+                    if {[string trim $item] ne ""} {
+                        lappend periods [string trim $item]
+                    }
+                }
+            }
             puts "Targeting custom periods: $periods"
         }
     }

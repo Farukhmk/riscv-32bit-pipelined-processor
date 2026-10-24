@@ -345,7 +345,7 @@ module rv32i_core_pipelined_full (
     assign is_jal_id     = (opcode_id == 7'b1101111);
     assign imm_j         = {{12{instr_id[31]}}, instr_id[19:12], instr_id[20], instr_id[30:21], 1'b0};
     assign jal_target_id = pc_id + imm_j;
-    assign jal_taken_id  = is_jal_id && !hazard_stall && !redirect_taken_mem && !redirect_taken_ex;
+    assign jal_taken_id  = is_jal_id && !hazard_stall && !redirect_taken_mem;
 
     // ============ ID/EX ============
     logic [31:0] pc_ex, pc_plus4_ex, rd1_ex, rd2_ex, imm_ext_ex;

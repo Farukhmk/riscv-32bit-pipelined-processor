@@ -335,8 +335,103 @@ target_18_next:
     bne t1, t2, fail_18
     li t6, (1 << 17)
     or s10, s10, t6
-    j finish_test
+    j test_19
 fail_18:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 19: (a) taken BEQ followed immediately by JAL (target != branch target, rd = x1, check x1 unchanged)
+    # ----------------------------------------------------
+test_19:
+    li x1, 0x12345678           # Sentinel value in x1
+    li t1, 42
+    li t2, 42
+    beq t1, t2, target_19_beq   # Taken BEQ
+    jal x1, wrong_target_19_jal # Immediately behind BEQ: MUST NOT REDIRECT, MUST NOT WRITE X1!
+    nop
+    nop
+wrong_target_19_jal:
+    # If JAL redirected here, fail!
+    j fail_19
+target_19_beq:
+    # Check that x1 is still exactly the sentinel value
+    li t3, 0x12345678
+    bne x1, t3, fail_19
+    li t6, (1 << 18)
+    or s10, s10, t6
+    j test_20
+fail_19:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 20: (b) taken JALR followed immediately by JAL (same checks)
+    # ----------------------------------------------------
+test_20:
+    li x1, 0x87654321           # Sentinel value in x1
+    la t0, target_20_jalr
+    jalr x0, 0(t0)              # Taken JALR (rd=x0)
+    jal x1, wrong_target_20_jal # Immediately behind JALR: MUST NOT REDIRECT, MUST NOT WRITE X1!
+    nop
+    nop
+wrong_target_20_jal:
+    # If JAL redirected here, fail!
+    j fail_20
+target_20_jalr:
+    # Check that x1 is still exactly the sentinel value
+    li t3, 0x87654321
+    bne x1, t3, fail_20
+    li t6, (1 << 19)
+    or s10, s10, t6
+    j test_21
+fail_20:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 21: (c) not-taken branch followed by JAL (JAL must redirect normally)
+    # ----------------------------------------------------
+test_21:
+    li t1, 10
+    li t2, 20
+    li t4, 0
+    beq t1, t2, fail_21         # NOT taken (10 != 20)
+    jal x3, target_21_jal       # Follows untaken branch: MUST REDIRECT NORMALLY!
+link_addr_21:
+    addi t4, t4, 999            # Squashed sequential instruction
+    j fail_21
+target_21_jal:
+    # Verify we arrived at target_21_jal, t4 is still 0 (link_addr_21 was squashed),
+    # and x3 holds link_addr_21
+    bne t4, x0, fail_21
+    la t5, link_addr_21
+    bne x3, t5, fail_21
+    li t6, (1 << 20)
+    or s10, s10, t6
+    j test_22
+fail_21:
+    addi s11, s11, 1
+
+    # ----------------------------------------------------
+    # Test 22: (d) JAL two instructions behind a taken branch
+    # ----------------------------------------------------
+test_22:
+    li x1, 0xCAFEBABE           # Sentinel in x1
+    li t1, 55
+    li t2, 55
+    beq t1, t2, target_22_beq   # Taken branch
+    nop                         # 1st instruction behind branch (shadow)
+    jal x1, wrong_target_22_jal # 2nd instruction behind branch: MUST BE SQUASHED!
+    nop
+wrong_target_22_jal:
+    # If JAL redirected here, fail!
+    j fail_22
+target_22_beq:
+    # Verify that x1 is still exactly the sentinel value
+    li t3, 0xCAFEBABE
+    bne x1, t3, fail_22
+    li t6, (1 << 21)
+    or s10, s10, t6
+    j finish_test
+fail_22:
     addi s11, s11, 1
 
 finish_test:
