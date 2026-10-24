@@ -1,0 +1,11 @@
+variant,period_all3_ns,fmax_all3_mhz,period_best_ns,fmax_best_mhz,cpi_snake,cpi_dhrystone,cpi_coremark,mips_all3_snake,mips_all3_dhrystone,mips_all3_coremark,mips_best_snake,mips_best_dhrystone,mips_best_coremark,lut_all3,ff_all3,power_15ns_w,limiting_path_family
+v0_baseline,14.5,68.97,14.0,71.43,1.500034,1.392037,1.423265,45.98,49.54,48.46,47.62,51.31,50.19,1383,487,0.145,MEM->EX->IF Cross-Stage Loop
+fix1,12.0,83.33,12.0,83.33,1.694596,1.557938,1.621839,49.18,53.49,51.38,49.18,53.49,51.38,1372,520,0.139,MEM->EX Cross-Stage Forwarding
+fix2,10.0,100.0,9.5,105.26,1.834176,1.620989,1.658346,54.52,61.69,60.3,57.39,64.94,63.47,1071,552,0.136,EX ALU Subtraction to Branch Compare
+fix3a,8.0,125.0,8.0,125.0,1.834176,1.620989,1.658346,68.15,77.11,75.38,68.15,77.11,75.38,1128,568,0.136,Internal EX Execution & Shift Data Path
+fix3b,9.5,105.26,9.5,105.26,1.766113,1.594123,1.650858,59.6,66.03,63.76,59.6,66.03,63.76,1104,560,0.136,EX->ID->IF False Combinational Cross-Stage
+fix3b2,8.0,125.0,7.5,133.33,1.766113,1.594123,1.650858,70.78,78.41,75.72,75.5,83.64,80.77,1168,552,0.136,Internal EX Adder Carry Chain Data Path
+ablation-no-fix2,10.0,100.0,9.5,105.26,1.626533,1.531072,1.614352,61.48,65.31,61.94,64.72,68.75,65.2,1240,520,0.137,MEM->EX Cross-Stage Forwarding (Unflopped Load)
+ablation-fix3a-alone,11.5,86.96,11.0,90.91,1.500034,1.392037,1.423265,57.97,62.47,61.1,60.6,65.31,63.87,1177,487,0.137,EX->IF Combinational Branch Redirect Loop
+ablation-no-fix3a,10.0,100.0,9.5,105.26,1.766113,1.594123,1.650858,56.62,62.73,60.57,59.6,66.03,63.76,1116,560,0.137,EX ALU Subtraction to Branch Compare
+ablation-fix2-alone,12.5,80.0,11.5,86.96,1.639614,1.455088,1.459772,48.79,54.98,54.8,53.03,59.76,59.57,1075,519,0.135,EX->IF Combinational Branch Redirect Loop
