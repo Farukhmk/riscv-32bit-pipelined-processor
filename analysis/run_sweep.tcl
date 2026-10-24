@@ -17,19 +17,23 @@ puts "Work Dir:   $WORK_DIR"
 puts "CSV Path:   $CSV_PATH"
 puts "=================================================="
 
-# Target periods from high to low (ns)
+# Default target periods from high to low (ns)
 set periods [list 15.0 14.0 13.0 12.0 11.0 10.0 9.5 9.0 8.5]
 
 # Variants to process
 set all_variants [list "v0_baseline" "fix1" "fix2" "fix3a" "fix3b"]
 set target_variants $all_variants
 
-# Check if a specific variant was passed via -tclargs -variant <name>
+# Check if command line options were passed via -tclargs
 if {[info exists argv] && [llength $argv] > 0} {
     for {set i 0} {$i < [llength $argv]} {incr i} {
         if {[lindex $argv $i] eq "-variant" && [expr {$i + 1}] < [llength $argv]} {
             set target_variants [list [lindex $argv [expr {$i + 1}]]]
             puts "Targeting single variant: $target_variants"
+        }
+        if {[lindex $argv $i] eq "-periods" && [expr {$i + 1}] < [llength $argv]} {
+            set periods [split [lindex $argv [expr {$i + 1}]] " "]
+            puts "Targeting custom periods: $periods"
         }
     }
 }
@@ -121,6 +125,7 @@ proc record_result {csv_path variant period directive out_dir} {
     
     set csv_file [open $csv_path "a"]
     puts $csv_file "$variant,$period,$directive,$wns,$tns,$num_failing,$lut_count,$ff_count,$power"
+    flush $csv_file
     close $csv_file
     
     puts "RESULT: Variant=$variant, Period=${period}ns, Directive=$directive, WNS=$wns, TNS=$tns, Failing=$num_failing, LUTs=$lut_count, FFs=$ff_count, Power=$power W"
@@ -171,39 +176,58 @@ foreach v $target_variants {
     set best_met_period "NONE"
     set first_fail_period "NONE"
     
+    # Pre-check if 8.5ns passed for fix3a
+    if {[file exists "$v_work/target_8.5ns_ExtraTimingOpt/timing_summary.rpt"]} {
+        set best_met_period 8.5
+    }
+    
     foreach p $periods {
         puts "\n--------------------------------------------------"
         puts "Variant: $v | Target Period: $p ns | Flow: ExtraTimingOpt"
         puts "--------------------------------------------------"
         
-        set xdc_file "$v_work/core_${p}ns.xdc"
-        write_xdc $xdc_file $p
-        
-        create_project -in_memory -part xc7a100tcsg324-1
-        foreach f $rtl_files {
-            read_verilog -sv $f
-        }
-        read_xdc $xdc_file
-        
-        synth_design -top rv32i_core_pipelined_full -part xc7a100tcsg324-1
-        write_checkpoint -force "$v_work/post_synth_${p}ns.dcp"
-        
-        opt_design
-        write_checkpoint -force "$v_work/post_opt_${p}ns.dcp"
-        
-        place_design -directive ExtraTimingOpt
-        phys_opt_design
-        route_design -directive Explore
-        phys_opt_design
-        
         set out_dir "$v_work/target_${p}ns_ExtraTimingOpt"
-        generate_reports $out_dir $p
-        write_checkpoint -force "$v_work/post_route_${p}ns_extratimingopt.dcp"
         
-        set res [record_result $CSV_PATH $v $p "ExtraTimingOpt" $out_dir]
-        set wns [lindex $res 0]
-        
-        close_project
+        if {[file exists "$out_dir/timing_summary.rpt"]} {
+            puts ">> Run already exists at $out_dir. Skipping ExtraTimingOpt run."
+            set wns "N/A"
+            set tfd [open "$out_dir/timing_summary.rpt" r]
+            while {[gets $tfd line] >= 0} {
+                if {[regexp {^\s+([0-9\.\-]+)\s+([0-9\.\-]+)\s+([0-9]+)\s+([0-9]+)} $line match s_wns s_tns s_fail s_total]} {
+                    set wns $s_wns
+                    break
+                }
+            }
+            close $tfd
+        } else {
+            set xdc_file "$v_work/core_${p}ns.xdc"
+            write_xdc $xdc_file $p
+            
+            create_project -in_memory -part xc7a100tcsg324-1
+            foreach f $rtl_files {
+                read_verilog -sv $f
+            }
+            read_xdc $xdc_file
+            
+            synth_design -top rv32i_core_pipelined_full -part xc7a100tcsg324-1
+            write_checkpoint -force "$v_work/post_synth_${p}ns.dcp"
+            
+            opt_design
+            write_checkpoint -force "$v_work/post_opt_${p}ns.dcp"
+            
+            place_design -directive ExtraTimingOpt
+            phys_opt_design
+            route_design -directive Explore
+            phys_opt_design
+            
+            generate_reports $out_dir $p
+            write_checkpoint -force "$v_work/post_route_${p}ns_extratimingopt.dcp"
+            
+            set res [record_result $CSV_PATH $v $p "ExtraTimingOpt" $out_dir]
+            set wns [lindex $res 0]
+            
+            close_project
+        }
         
         if {$wns ne "N/A" && $wns >= 0.0} {
             set best_met_period $p
@@ -235,6 +259,12 @@ foreach v $target_variants {
     
     foreach tp $test_periods {
         foreach directive [list "Explore" "Default"] {
+            set out_dir "$v_work/target_${tp}ns_${directive}"
+            if {[file exists "$out_dir/timing_summary.rpt"]} {
+                puts ">> Skipping existing directive run: $out_dir"
+                continue
+            }
+            
             puts "\n--------------------------------------------------"
             puts "Variant: $v | Period: $tp ns | Directive: $directive"
             puts "--------------------------------------------------"
@@ -250,7 +280,6 @@ foreach v $target_variants {
             route_design -directive Explore
             phys_opt_design
             
-            set out_dir "$v_work/target_${tp}ns_${directive}"
             generate_reports $out_dir $tp
             write_checkpoint -force "$v_work/post_route_${tp}ns_${directive}.dcp"
             

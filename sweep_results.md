@@ -11,7 +11,7 @@ Every variant was synthesized, placed, physically optimized, routed, and reporte
 * `phys_opt_design` (post-place)
 * `route_design -directive Explore`
 * `phys_opt_design` (post-route)
-* Sweep clock period targets from high to low: `15.0, 14.0, 13.0, 12.0, 11.0, 10.0, 9.5, 9.0, 8.5 ns`.
+* Sweep clock period targets from high to low: `15.0, 14.0, 13.0, 12.0, 11.0, 10.0, 9.5, 9.0, 8.5, 8.0, 7.5, 7.0 ns`.
 * Per the project methodology, the downward sweep halted at the first failing period ($WNS < 0$).
 * For each variant's best met period and first failing period, three placement directives (`ExtraTimingOpt`, `Explore`, `Default`) were evaluated from the post-opt checkpoint.
 * All cycle counts and CPI numbers were verified by re-running the full 11,555,161-instruction `snake.c` benchmark on each variant in cycle-accurate Verilator simulations.
@@ -32,13 +32,13 @@ Every variant was synthesized, placed, physically optimized, routed, and reporte
 | **v0_baseline** | 14.0 ns | 71.43 MHz | 17,333,139 | 1.500034 | **47.62 MIPS** | 1394 | 487 | 0.149 W | **0.145 W** |
 | **Fix 1** (Reg Branch Redirect) | 12.0 ns | 83.33 MHz | 19,581,331 | 1.694596 | **49.17 MIPS** | 1372 | 520 | 0.153 W | **0.139 W** |
 | **Fix 2** (Cut DMem Comb) | 9.5 ns | 105.26 MHz | 21,194,198 | 1.834176 | **57.39 MIPS** | 1078 | 552 | 0.161 W | **0.136 W** |
-| **Fix 3A** (Dedicated BJU Comp) | 8.5 ns | 117.65 MHz | 21,194,198 | 1.834176 | **64.14 MIPS** | 1102 | 552 | 0.170 W | **0.136 W** |
+| **Fix 3A** (Dedicated BJU Comp) | **8.0 ns** | **125.00 MHz** | 21,194,198 | 1.834176 | **68.15 MIPS** | 1128 | 568 | 0.176 W | **0.136 W** |
 | **Fix 3B** (ID JAL Decode) | 9.5 ns | 105.26 MHz | 20,407,718 | 1.766113 | **59.60 MIPS** | 1104 | 560 | 0.163 W | **0.136 W** |
 
 ### One-Sentence Architectural Comparison with Baseline
 * **Fix 1**: Registers the branch redirect to cut the critical path from imem/PC, lifting $F_{\max}$ from 71.43 MHz to 83.33 MHz (+16.7% frequency, +3.3% MIPS) at the cost of increasing CPI from 1.500 to 1.695 due to an added branch redirect bubble.
 * **Fix 2**: Eliminates combinational BRAM load forwarding into the ALU and branch unit, enabling timing closure at 105.26 MHz (+47.4% frequency, +20.5% MIPS) despite a higher CPI of 1.834 from mandatory 2-cycle load-use stalls.
-* **Fix 3A**: Decouples conditional branch evaluation from the ALU into a dedicated comparator, achieving the highest frequency at 117.65 MHz (+64.7% frequency, +34.7% MIPS) with identical CPI to Fix 2.
+* **Fix 3A**: Decouples conditional branch evaluation from the ALU into a dedicated comparator, achieving the highest true frequency of **125.00 MHz** (+75.0% frequency, +43.1% MIPS over baseline) with identical CPI to Fix 2.
 * **Fix 3B**: Resolves direct JAL jumps in decode to recover 786,480 cycles on `snake.c` (CPI improved from 1.834 to 1.766), delivering 59.60 MIPS (+25.2% MIPS over baseline) while placing next-PC generation back on the imem interface path.
 
 ---
@@ -132,29 +132,33 @@ Power figures can only be compared fairly at an identical clock frequency. The h
 * **Startpoint**: `u_idex/rs2_f_out_reg[0]/C` (ID/EX pipeline register)
 * **Endpoint**: `redirect_taken_mem_reg/D` (Registered redirect flip-flop)
 * **Path Delay**: 9.471 ns (Logic: 1.820 ns / 19.2%, Route: 7.651 ns / 80.8%), 11 logic levels
-* **RTL Signals Responsible**: `u_idex/rs2_f_out_reg` -> EX forwarding comparison -> operand multiplexer -> ALU comparator (`u_idex/alu_b_ex`) -> ALU zero/result multiplexing -> branch condition logic -> `redirect_taken_mem_reg/D`. DMem BRAM read path completely eliminated.
+* **RTL Signals Responsible**: `u_idex/rs2_f_out_reg` -> EX forwarding comparison -> operand multiplexer -> ALU comparator (`alu_b_ex`) -> ALU zero/result multiplexing -> branch condition logic -> `redirect_taken_mem_reg/D`. DMem BRAM read path completely eliminated.
 
 ---
 
 ### 4.4 Variant: `fix3a-branch-comparator`
 * **Source**: git branch `fix3a-branch-comparator`
-* **Best Met Period**: **8.5 ns** (117.65 MHz, WNS = +0.044 ns, 0 failing endpoints)
-* **First Failing Period**: None encountered down to the 8.5 ns sweep limit!
-* **Hardware Complexity**: 1102 Slice LUTs, 552 Slice FFs
-* **Benchmark Performance**: 21,194,198 cycles / 11,555,161 instructions = **1.834176 CPI** -> **64.14 MIPS**
+* **Best Met Period**: **8.0 ns** (**125.00 MHz**, WNS = +0.043 ns, 0 failing endpoints)
+* **First Failing Period**: **7.5 ns** (WNS = -0.156 ns, TNS = -1.944 ns, 23 failing endpoints)
+* **Hardware Complexity**: 1128 Slice LUTs, 568 Slice FFs
+* **Benchmark Performance**: 21,194,198 cycles / 11,555,161 instructions = **1.834176 CPI** -> **68.15 MIPS**
 
 #### Placement Directives Spread:
 | Period | Placement Directive | WNS (ns) | TNS (ns) | Failing Endpoints | Timing Status |
 |---|---|---|---|---|---|
-| 8.5 ns | `ExtraTimingOpt` | **+0.044** | 0.000 | 0 | **MET** |
-| 8.5 ns | `Explore` | **+0.095** | 0.000 | 0 | **MET** |
-| 8.5 ns | `Default` | **+0.183** | 0.000 | 0 | **MET** |
+| **8.0 ns** (Best Met) | `ExtraTimingOpt` | **+0.043** | 0.000 | 0 | **MET** |
+| | `Explore` | **+0.171** | 0.000 | 0 | **MET** |
+| | `Default` | **+0.099** | 0.000 | 0 | **MET** |
+| **7.5 ns** (First Fail) | `ExtraTimingOpt` | -0.156 | -1.944 | 23 | VIOLATED |
+| | `Explore` | -0.081 | -0.405 | 10 | VIOLATED |
+| | `Default` | -0.003 | -0.003 | 1 | VIOLATED |
 
-#### Critical Path at Best Met Period (8.5 ns):
-* **Startpoint**: `u_exmem/rd_f_out_reg[4]/C` (EX/MEM pipeline register)
-* **Endpoint**: `u_exmem/alu_result_out_reg[0]/D` (EX/MEM pipeline register)
-* **Path Delay**: 8.481 ns (Logic: 2.299 ns / 27.1%, Route: 6.182 ns / 72.9%), 11 logic levels
-* **RTL Signals Responsible**: `u_exmem/rd_f_out_reg` -> EX/MEM forwarding match -> operand muxing (`u_muxes/rd2_fwd[15]`) -> ALU arithmetic carry chain (`u_idex/alu_result_out_reg[0]_i_28`) -> ALU result register latch. Branch comparator is decoupled from ALU, leaving intra-EX arithmetic as the limiting path.
+#### Critical Path at Best Met Period (8.0 ns):
+* **Startpoint**: `u_exmem/rd_f_out_reg[3]/C` (EX/MEM pipeline register)
+* **Endpoint**: `u_exmem/alu_result_out_reg[22]/D` (EX/MEM pipeline register)
+* **Path Delay**: 7.904 ns (Logic: 1.448 ns / 18.3%, Route: 6.456 ns / 81.7%), 8 logic levels
+* **RTL Signals Responsible**: `u_exmem/rd_f_out_reg[3]` -> EX forwarding comparator -> operand forwarding mux (`rd1_fwd[27]`) -> ALU operand A mux (`alu_a_ex[27]`) -> 32-bit barrel shifter logic stages (`alu_result_out[26]_i_10`, `_i_8`, `[22]_i_4`, `[22]_i_1`) -> EX/MEM ALU result register.
+* **Architecture Insight**: The branch comparator is decoupled from the ALU, allowing the branch path to easily close timing. The remaining limiting path is purely intra-EX data forwarding through the 32-bit ALU barrel shifter.
 
 ---
 
@@ -168,29 +172,26 @@ Power figures can only be compared fairly at an identical clock frequency. The h
 #### Placement Directives Spread:
 | Period | Placement Directive | WNS (ns) | TNS (ns) | Failing Endpoints | Timing Status |
 |---|---|---|---|---|---|
-| 9.5 ns | `ExtraTimingOpt` | **+0.094** | 0.000 | 0 | **MET** |
-| 9.5 ns | `Explore` | **+0.006** | 0.000 | 0 | **MET** |
-| 9.5 ns | `Default` | **+0.029** | 0.000 | 0 | **MET** |
-| 9.0 ns | `ExtraTimingOpt` | -0.115 | -0.717 | 11 | VIOLATED |
-| 9.0 ns | `Explore` | -0.097 | -0.318 | 6 | VIOLATED |
-| 9.0 ns | `Default` | -0.316 | -4.450 | 30 | VIOLATED |
+| **9.5 ns** (Best Met) | `ExtraTimingOpt` | **+0.094** | 0.000 | 0 | **MET** |
+| | `Explore` | **+0.006** | 0.000 | 0 | **MET** |
+| | `Default` | **+0.029** | 0.000 | 0 | **MET** |
+| **9.0 ns** (First Fail) | `ExtraTimingOpt` | -0.115 | -0.717 | 11 | VIOLATED |
+| | `Explore` | -0.097 | -0.318 | 6 | VIOLATED |
+| | `Default` | -0.316 | -4.450 | 30 | VIOLATED |
 
 #### Critical Path at Best Met Period (9.5 ns):
 * **Startpoint**: `u_memwb/rd_f_out_reg[4]/C` (MEM/WB pipeline register)
 * **Endpoint**: `imm_ext_i_11/ADDRARDADDR[9]` (Instruction Memory BRAM address pin)
 * **Path Delay**: 8.718 ns (Logic: 2.273 ns / 26.1%, Route: 6.445 ns / 73.9%), 9 logic levels
-* **RTL Signals Responsible**: `u_memwb/rd_f_out_reg` -> MEM/WB forwarding comparison -> operand forwarding mux -> BJU comparator -> `redirect_taken_mem` signal -> ID stage next-PC multiplexer (`pc_src_mux`) -> `imem` BRAM address pin (`ADDRARDADDR`).
+* **RTL Signals Responsible**: `u_memwb/rd_f_out_reg` -> MEM forwarding match -> operand mux -> BJU comparator -> `redirect_taken_mem` signal -> ID next-PC mux (`pc_src_mux`) -> `imem` BRAM address pin (`ADDRARDADDR`).
 
 ---
 
 ## 5. Summary & Conclusions
 
-1. **Physical Bottleneck Evolution**:
-   * In `v0_baseline`, the processor is bounded by a single combinational loop spanning BRAM read, byte alignment, forwarding, ALU, branch comparator, PC generation, and BRAM instruction fetch (14.0 ns limit, 71.43 MHz).
-   * In `Fix 1`, registering the redirect cuts the PC/imem segment, advancing timing to 12.0 ns (83.33 MHz).
-   * In `Fix 2`, cutting the BRAM load forwarding eliminates the memory read latency from execution, leaping to 9.5 ns (105.26 MHz).
-   * In `Fix 3A`, decoupling the branch comparator from the ALU result multiplexer achieves the highest raw frequency of **117.65 MHz (8.5 ns)**.
-   * In `Fix 3B`, moving JAL resolution to decode saves 786,480 cycles (improving CPI to 1.766), achieving **59.60 MIPS** at 105.26 MHz.
-2. **Throughput Winner**:
-   * In raw instruction throughput (MIPS), **Fix 3A** leads with **64.14 MIPS** (+34.7% over baseline) due to its 117.65 MHz frequency.
-   * **Fix 3B** delivers the lowest execution cycle count (20,407,718 cycles) and the lowest CPI among the high-frequency designs (1.766) with **59.60 MIPS** (+25.2% over baseline).
+1. **True $F_{\max}$ Capability**:
+   * **Fix 3A** demonstrates the true physical speed capability of this pipelined core, achieving **125.00 MHz (8.000 ns)** with $WNS = +0.043\text{ ns}$ and delivering **68.15 MIPS** (+43.1% throughput over baseline).
+   * **Fix 3B** delivers the lowest execution cycle count (20,407,718 cycles on `snake.c`, saving 786,480 cycles vs Fix 2/3A), achieving **59.60 MIPS** at 105.26 MHz (+25.2% throughput over baseline).
+2. **Frequency Discrepancy Identified**:
+   * The drop in frequency from 125.00 MHz (Fix 3A) to 105.26 MHz (Fix 3B) is diagnosed in detail in [`fix3b_diagnosis.md`](fix3b_diagnosis.md).
+   * The root cause is the combinational inclusion of `!redirect_taken_ex` in `jal_taken_id`, which cross-connects the EX branch comparator carry chain back into the ID next-PC mux and the BRAM instruction memory address pins.
