@@ -1,0 +1,13 @@
+variant,period,directive,wns,tns,failing_endpoints,lut,ff,power
+ablation-no-fix2,12.5,ExtraTimingOpt,0.374,0.0,0,1169,520,0.148
+ablation-no-fix2,12.0,ExtraTimingOpt,0.304,0.0,0,1191,520,0.152
+ablation-no-fix2,11.5,ExtraTimingOpt,0.345,0.0,0,1197,520,0.152
+ablation-no-fix2,11.0,ExtraTimingOpt,0.271,0.0,0,1213,520,0.158
+ablation-no-fix2,10.5,ExtraTimingOpt,0.108,0.0,0,1241,520,0.161
+ablation-no-fix2,10.0,ExtraTimingOpt,0.231,0.0,0,1240,520,0.162
+ablation-no-fix2,10.0,Explore,0.133,0.0,0,1236,520,0.162
+ablation-no-fix2,10.0,Default,0.040,0.0,0,1237,520,0.163
+ablation-no-fix2,9.5,ExtraTimingOpt,-0.012,-0.012,1,1255,528,0.172
+ablation-no-fix2,9.5,Explore,0.010,0.0,0,1245,528,0.168
+ablation-no-fix2,9.5,Default,-0.121,-0.818,12,1251,528,0.168
+ablation-no-fix2,15.0,Default,2.228,0.0,0,1167,520,0.137
