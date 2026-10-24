@@ -175,12 +175,12 @@ The table below synthesizes the complete architectural trajectory across all ten
 |:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
 | **`v0_baseline`** | None (Unflopped baseline) | 68.97 MHz (14.5 ns) | 71.43 MHz (14.0 ns) | 1.500034 | 1.392037 | 1.423265 | 45.98 | 49.54 | 48.46 | MEM->EX->IF Cross-Stage Loop |
 | **`ablation-fix2-alone`** | **F2 alone** | 80.00 MHz (12.5 ns) | 86.96 MHz (11.5 ns) | 1.639614 | 1.455088 | 1.459772 | 48.79 | 54.98 | 54.80 | EX->IF Combinational Loop |
-| **`fix1`** | **F1 alone** | 83.33 MHz (12.0 ns) | 83.33 MHz (12.0 ns) | 1.694596 | 1.557938 | 1.584321 | 49.18 | 53.49 | 52.60 | MEM->EX Cross-Stage Forwarding |
+| **`fix1`** | **F1 alone** | 83.33 MHz (12.0 ns) | 83.33 MHz (12.0 ns) | 1.694596 | 1.557938 | 1.621839 | 49.18 | 53.49 | 51.38 | MEM->EX Cross-Stage Forwarding |
 | **`ablation-fix3a-alone`**| **F3A alone** | 86.96 MHz (11.5 ns) | 90.91 MHz (11.0 ns) | 1.500034 | 1.392037 | 1.423265 | 57.97 | 62.47 | 61.10 | EX->IF Combinational Loop |
-| **`fix2`** | **F1 + F2** | 100.00 MHz (10.0 ns) | 105.26 MHz (9.5 ns) | 1.834176 | 1.620989 | 1.687241 | 54.52 | 61.69 | 59.27 | EX ALU Sub to Branch Compare |
+| **`fix2`** | **F1 + F2** | 100.00 MHz (10.0 ns) | 105.26 MHz (9.5 ns) | 1.834176 | 1.620989 | 1.658346 | 54.52 | 61.69 | 60.30 | EX ALU Sub to Branch Compare |
 | **`ablation-no-fix3a`** | **F1 + F2 + F3B'** (Fix 3B' - F3A) | 100.00 MHz (10.0 ns) | 105.26 MHz (9.5 ns) | 1.766113 | 1.594123 | 1.650858 | 56.62 | 62.73 | 60.57 | EX ALU Sub to Branch Compare |
 | **`ablation-no-fix2`** | **F1 + F3A + F3B'** (Fix 3B' - F2) | 100.00 MHz (10.0 ns) | 105.26 MHz (9.5 ns) | 1.626533 | 1.531072 | 1.614352 | 61.48 | 65.31 | 61.94 | MEM->EX Cross-Stage (Unflopped Load) |
-| **`fix3a`** | **F1 + F2 + F3A** | 125.00 MHz (8.0 ns) | 125.00 MHz (8.0 ns) | 1.834176 | 1.620989 | 1.687241 | 68.15 | 77.11 | 74.08 | Internal EX Data Path |
+| **`fix3a`** | **F1 + F2 + F3A** | 125.00 MHz (8.0 ns) | 125.00 MHz (8.0 ns) | 1.834176 | 1.620989 | 1.658346 | 68.15 | 77.11 | 75.38 | Internal EX Data Path |
 | **`fix3b`** | **F1 + F2 + F3A + F3B** | 105.26 MHz (9.5 ns) | 105.26 MHz (9.5 ns) | 1.766113 | 1.594123 | 1.650858 | 59.60 | 66.03 | 63.76 | EX->ID->IF False Cross-Stage |
 | **`fix3b2`** | **F1 + F2 + F3A + F3B'** | 125.00 MHz (8.0 ns) | 133.33 MHz (7.5 ns) | 1.766113 | 1.594123 | 1.650858 | 70.78 | 78.41 | 75.72 | Internal EX Adder Carry Chain |
 

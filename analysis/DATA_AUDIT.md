@@ -14,10 +14,10 @@
 
 An exhaustive, script-driven audit was performed comparing the raw simulation/synthesis run outputs against earlier summary markdown documents (`final_results.md`, `ablation_results.md`, and `ablation_design_note.md`).
 
-All differences were successfully categorized, traced to their root cause, and resolved:
-1. **`tests.c` Test Count**: The 43 vs 44 test count was resolved as an initial manual undercount; `tests.c` contains exactly 44 `check(...)` calls, unchanged since the initial repository commit.
+Differences found and how each was handled:
+1. 1. **`tests.c` Test Count**: `tests.c` contains exactly 44 `check(...)` calls and has a single commit in history (no test was ever added). The program prints only the fixed string "ALL TESTS PASSED" and no count. The number 43 appears only in a script comment and in earlier summaries; why it was used is unverified. The paper uses 44.
 2. **`ablation-no-fix3a` Snake Stall Count**: The values 2,889,970 / 5,962,583 (Snake), 24,082 / 92,589 (Dhrystone) and 5,790,668 / 54,395,666 (CoreMark) for ablation-no-fix3a appear only in ablation_results.md (introduced in commit d7d2b10). They do not appear in any simulator log or CSV produced by a run. The simulator logs for this variant show the same values as fix3b2 on all three workloads (Snake 2,894,457 stalls / 5,958,096 control lost; Dhrystone 24,207 / 92,464; CoreMark 5,790,937 / 54,395,397). A direct measurement on fix3b2 Snake found 337,276 cycles where hazard_stall_raw && redirect_taken_mem is true, not 4,487, so the earlier explanation of a 4,487-cycle reclassification is not supported. The cause of the incorrect markdown values is not determined; they were corrected from the logs.
-3. **CoreMark CPI in `ablation_results.md` Table 5.1**: Transposed preliminary estimates for `fix1`, `fix2`, and `fix3a` were replaced with measured execution runs from `analysis/workload_results.csv`.
+3. **CoreMark CPI in `ablation_results.md` Table 5.1**: The CoreMark CPI and MIPS cells for `fix1`, `fix2` and `fix3a` did not match the measured runs in `analysis/workload_results.csv`. They were corrected to the measured values on 25 October 2026 on the `results` branch.
 4. **Feasibility of Fix 2 Alone**: Preliminary classification as "NOT INDEPENDENT" in `ablation_design_note.md` was corrected with an empirical validation note confirming clean execution across all directed tests and workloads.
 
 Unresolved items: the origin of the incorrect values in ablation_results.md is undetermined (corrected from logs). The test count of 44 is derived from 44 check() calls in sw/tests.c; no earlier file hardcodes '43 TESTS' in code, only a script comment and summaries, and the reason for the earlier 43 is unverified.
