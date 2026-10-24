@@ -65,6 +65,44 @@ Per strict project rules, **no existing testbench checks were modified**. All in
   ./run_profile_snake_fix3b.sh
   ```
 
+### 6. `extract_variants.sh`
+* **Purpose**: Safely extracts the exact 19 SystemVerilog RTL source files for each variant into isolated scratch directories (`analysis/sweep_work/<variant>/rtl/`) without checking out branches in the main tree.
+* **How to Rerun Manually**:
+  ```bash
+  cd analysis
+  ./extract_variants.sh
+  ```
+
+### 7. `verify_snake_cycles.sh`
+* **Purpose**: Re-executes the full `snake.c` benchmark (11,555,161 instructions) across all five variants in Verilator, verifying exact cycle counts and CPI:
+  - `v0_baseline`: 17,333,139 cycles (1.500034 CPI)
+  - `fix1`: 19,581,331 cycles (1.694596 CPI)
+  - `fix2`: 21,194,198 cycles (1.834176 CPI)
+  - `fix3a`: 21,194,198 cycles (1.834176 CPI)
+  - `fix3b`: 20,407,718 cycles (1.766113 CPI)
+* **How to Rerun Manually**:
+  ```bash
+  cd analysis
+  ./verify_snake_cycles.sh
+  ```
+
+### 8. `run_sweep.tcl`, `run_sweep.ps1`, & `run_sweep.sh`
+* **Purpose**: Unified Vivado frequency sweep driver implementing the standard performance flow (`synth_design`, `place_design -directive ExtraTimingOpt`, `phys_opt_design`, `route_design -directive Explore`, post-route `phys_opt_design`) across periods `15.0, 14.0, 13.0, 12.0, 11.0, 10.0, 9.5, 9.0, 8.5 ns`. Halts at the first failing period per variant, and evaluates placement directive spreads (`ExtraTimingOpt`, `Explore`, `Default`) for the best met and first failing periods.
+* **Outputs**: `analysis/sweep_results.csv` and detailed reports under `analysis/sweep_work/<variant>/`.
+* **How to Rerun Manually**:
+  * In PowerShell:
+    ```powershell
+    cd analysis
+    .\run_sweep.ps1                # runs all variants
+    .\run_sweep.ps1 -Variant fix3a # runs single variant
+    ```
+  * In WSL / Bash:
+    ```bash
+    cd analysis
+    ./run_sweep.sh                 # runs all variants
+    ./run_sweep.sh fix3a           # runs single variant
+    ```
+
 ---
 
 ## Directory Structure
@@ -81,5 +119,12 @@ analysis/
 ├── run_profile_snake_v2.sh        # Simulation runner for reconciled profiling
 ├── tb_profile_snake_fix3b.sv      # Fix 3B profile monitor (JAL decode in ID)
 ├── run_profile_snake_fix3b.sh     # Simulation runner for Fix 3B profiling
-└── scratch/                       # Working directory for build isolates and traces
+├── extract_variants.sh            # Extracts RTL for each variant without checking out branches
+├── verify_snake_cycles.sh         # Re-runs snake.c cycle verification across all 5 variants
+├── run_sweep.tcl                  # Vivado Tcl sweep driver script
+├── run_sweep.ps1                  # PowerShell wrapper for Vivado sweep
+├── run_sweep.sh                   # Bash wrapper for Vivado sweep
+├── sweep_results.csv              # Machine-readable sweep data across all runs
+├── sweep_work/                    # Working directory holding RTL, reports, and DCPs per variant
+└── scratch/                       # Working directory for simulation isolates and traces
 ```
