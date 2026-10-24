@@ -380,9 +380,8 @@ module rv32i_core_pipelined_full (
     alu u_alu (.a(alu_a_ex), .b(alu_b_ex), .alu_ctrl(alu_ctrl_ex), .result(alu_result_ex), .zero(alu_zero_ex));
 
     branch_jump_unit u_bju (
-        .pc_current(pc_ex), .imm_ext(imm_ext_ex), .rs1_val(rd1_fwd),
+        .pc_current(pc_ex), .imm_ext(imm_ext_ex), .rs1_val(rd1_fwd), .rs2_val(rd2_fwd),
         .branch(branch_ex), .jump(jump_ex), .jalr(jalr_ex), .funct3(funct3_ex),
-        .alu_zero(alu_zero_ex), .alu_result_lt(alu_result_ex[0]),
         .pc_target(pc_target_ex), .pc_src(pc_src_ex)
     );
 

@@ -1,0 +1,12 @@
++====================+===================+==================================+
+| Launch Setup Clock | Launch Hold Clock | Pin                              |
++====================+===================+==================================+
+| clk                | clk               | u_exmem/alu_result_out_reg[28]/D |
+| clk                | clk               | u_exmem/alu_result_out_reg[16]/D |
+| clk                | clk               | u_exmem/alu_result_out_reg[21]/D |
+| clk                | clk               | u_pc/pc_out_reg[0]/D             |
+| clk                | clk               | u_exmem/alu_result_out_reg[27]/D |
+| clk                | clk               | u_exmem/alu_result_out_reg[29]/D |
+| clk                | clk               | u_pc/pc_out_reg[24]/D            |
+| clk                | clk               | u_exmem/alu_result_out_reg[20]/D |
++--------------------+-------------------+----------------------------------+
