@@ -1,0 +1,24 @@
+# run_3parallel.ps1
+param (
+    [string]$Variant = "ablation-no-fix3a"
+)
+
+$VIVADO = "C:\Xilinx\2025.1\Vivado\bin\vivado.bat"
+$SCRIPT_DIR = Split-Path -Parent $MyInvocation.MyCommand.Path
+$TCL_SCRIPT = Join-Path $SCRIPT_DIR "run_point.tcl"
+$WORK_DIR = Join-Path $SCRIPT_DIR "sweep_work\$Variant"
+
+Write-Host "=================================================="
+Write-Host "LAUNCHING 3 RUNS IN PARALLEL FOR ${Variant}:"
+Write-Host "  1. 10.0 ns Explore"
+Write-Host "  2. 10.0 ns Default"
+Write-Host "  3. 15.0 ns Default (Power Reference)"
+Write-Host "=================================================="
+
+$p1 = Start-Process -FilePath $VIVADO -ArgumentList "-mode batch -source `"$TCL_SCRIPT`" -tclargs -variant $Variant -period 10.0 -directive Explore" -RedirectStandardOutput "$WORK_DIR\run_10.0ns_Explore.log" -RedirectStandardError "$WORK_DIR\run_10.0ns_Explore.err" -PassThru
+$p2 = Start-Process -FilePath $VIVADO -ArgumentList "-mode batch -source `"$TCL_SCRIPT`" -tclargs -variant $Variant -period 10.0 -directive Default" -RedirectStandardOutput "$WORK_DIR\run_10.0ns_Default.log" -RedirectStandardError "$WORK_DIR\run_10.0ns_Default.err" -PassThru
+$p3 = Start-Process -FilePath $VIVADO -ArgumentList "-mode batch -source `"$TCL_SCRIPT`" -tclargs -variant $Variant -period 15.0 -directive Default" -RedirectStandardOutput "$WORK_DIR\run_15.0ns_Default.log" -RedirectStandardError "$WORK_DIR\run_15.0ns_Default.err" -PassThru
+
+Write-Host "Processes launched with PIDs: $($p1.Id), $($p2.Id), $($p3.Id). Waiting for completion..."
+$p1, $p2, $p3 | Wait-Process
+Write-Host "3-batch finished with exit codes: $($p1.ExitCode), $($p2.ExitCode), $($p3.ExitCode)"
