@@ -53,3 +53,17 @@ Open these staged Vivado post-route reports under `evidence/raw_reports/fix3b2/`
 - `scratch_logs.tar.gz` (266 MB) is not included; its SHA-256 is recorded in `evidence/MANIFEST.csv`.
 - CoreMark numbers are not certified EEMBC scores.
 - CoreMark sources and their licence (`sw/coremark/LICENSE.md`) are on branch `fix3b2-no-ex-dependency` (commit `05237e1`), not on `main`.
+
+## Naming (paper name -> code name)
+
+| Paper name | Code / branch / folder name |
+|:---|:---|
+| Baseline | `v0_baseline` (branch `v0-baseline` on GitHub) |
+| Fix 1 | `fix1` (branch `fix1-registered-branch-redirect`) |
+| Fix 2 | `fix2` (branch `fix2-registered-load-forwarding`) |
+| Fix 3A | `fix3a` (branch `fix3a-branch-comparator`) |
+| Fix 3B | `fix3b` (branch `fix3b-decode-jal`) |
+| Fix 3B' | `fix3b2` (branch `fix3b2-no-ex-dependency`, tag `v-final-fix3b2`) |
+| Robust all-three-pass frequency | "All-3" columns in tables and CSVs |
+
+Code names are kept unchanged so that file paths and commit hashes cited in the paper stay valid.
