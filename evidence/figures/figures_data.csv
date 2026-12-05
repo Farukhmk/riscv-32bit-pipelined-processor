@@ -1,0 +1,97 @@
+# ==============================================================================
+# DATA PROVENANCE & MANUSCRIPT RECONCILIATION
+# File: figures_data.csv
+# Purpose: Authoritative single data source for publication-quality figures (Figures 1-5).
+# Authority: Strictly reflects verified manuscript values from 14_FULL_DRAFT.md
+#            and raw Vivado / simulation evidence artifacts.
+# Superseded Artifacts:
+#   - 12_FINAL_TABLES.md and analysis/final_tables.csv are immutable historical
+#     evidence artifacts frozen prior to Step 2 and Step 4.2 manuscript corrections.
+#   - In particular, legacy tables contain the uncorrected CoreMark Fix3B' best-of-3
+#     throughput value from an earlier unrounded calculation. The mathematically
+#     and microarchitecturally authoritative value is 80.77 MIPS (133.3333 MHz /
+#     1.650858 CPI rounding up to 80.77 MIPS).
+#   - All figure plotting scripts MUST read figures_data.csv rather than legacy CSVs.
+# ==============================================================================
+figure,workload,variant,variant_label,configuration,robust_fmax_mhz,best_fmax_mhz,fmax_mhz,period_ns_robust,period_ns_best,cpi,instructions,robust_mips,best_mips,mips,delta_vs_baseline_pct,target_period_ns,wns_ns,total_delay_ns,logic_delay_ns,route_delay_ns,logic_pct,route_pct,logic_levels,startpoint,endpoint,notes
+figure1,all,v0_baseline,Baseline,,68.97,71.43,,14.5,14.0,,,,,,,,,,,,,,,,,Unoptimized baseline
+figure1,all,fix1,Fix 1,,83.33,83.33,,12.0,12.0,,,,,,,,,,,,,,,,,Branch redirect register
+figure1,all,fix2,Fix 2,,100.00,105.26,,10.0,9.5,,,,,,,,,,,,,,,,,Load forwarding register
+figure1,all,fix3a,Fix 3A,,125.00,125.00,,8.0,8.0,,,,,,,,,,,,,,,,,Parallel branch comparator
+figure1,all,fix3b,Fix 3B,,105.26,105.26,,9.5,9.5,,,,,,,,,,,,,,,,,Decode JAL with EX dependency (negative intermediate)
+figure1,all,fix3b2,Fix 3B',,125.00,133.33,,8.0,7.5,,,,,,,,,,,,,,,,,Decoupled decode JAL (final optimal core)
+figure2,none,v0_baseline,Baseline,,,,,,,,,,,,,14.0,0.026,13.914,4.768,9.146,34.27,65.73,13,u_dmem/g_bank[3].mem_reg/CLKARDCLK,imm_ext_out_reg[0]_i_2/ADDRARDADDR[3],"Table 4 critical path; data delay 13.914 ns, clock path to endpoint 13.940 ns"
+figure2,none,fix1,Fix 1,,,,,,,,,,,,,12.0,0.115,11.785,3.818,7.967,32.40,67.60,11,u_dmem/g_bank[1].mem_reg/CLKARDCLK,redirect_taken_mem_reg/D,Table 4 critical path; data delay 11.785 ns
+figure2,none,fix2,Fix 2,,,,,,,,,,,,,9.5,+0.029,9.471,1.820,7.651,19.22,80.78,11,u_idex/rs2_f_out_reg[0]/C,redirect_taken_mem_reg/D,Table 4 critical path; data delay 9.471 ns
+figure2,none,fix3a,Fix 3A,,,,,,,,,,,,,8.0,0.171,7.781,1.448,6.333,18.61,81.39,8,u_exmem/rd_f_out_reg[0]/C,u_exmem/alu_result_out_reg[20]/D,Table 4 critical path; data delay 7.781 ns
+figure2,none,fix3b,Fix 3B,,,,,,,,,,,,,9.5,0.094,8.718,2.273,6.445,26.07,73.93,9,u_memwb/rd_f_out_reg[4]/C,imm_ext_i_11/ADDRARDADDR[9],Table 4 critical path; data delay 8.718 ns
+figure2,none,fix3b2,Fix 3B',,,,,,,,,,,,,7.5,0.010,7.579,2.695,4.884,35.56,64.44,13,u_idex/rs2_f_out_reg[2]/C,u_exmem/alu_result_out_reg[24]/D,Table 4 critical path; data delay 7.579 ns
+figure3,snake,v0_baseline,Baseline,,,,,,,1.500034,11555161,45.98,47.62,,,,,,,,,,,,,Snake baseline
+figure3,snake,fix1,Fix 1,,,,,,,1.694596,11555161,49.18,49.18,,,,,,,,,,,,,Snake Fix 1
+figure3,snake,fix2,Fix 2,,,,,,,1.834176,11555161,54.52,57.39,,,,,,,,,,,,,Snake Fix 2
+figure3,snake,fix3a,Fix 3A,,,,,,,1.834176,11555161,68.15,68.15,,,,,,,,,,,,,Snake Fix 3A
+figure3,snake,fix3b,Fix 3B,,,,,,,1.766113,11555161,59.60,59.60,,,,,,,,,,,,,Snake Fix 3B
+figure3,snake,fix3b2,Fix 3B',,,,,,,1.766113,11555161,70.78,75.50,,,,,,,,,,,,,Snake Fix 3B'
+figure3,dhrystone,v0_baseline,Baseline,,,,,,,1.392037,196382,49.54,51.31,,,,,,,,,,,,,Dhrystone baseline
+figure3,dhrystone,fix1,Fix 1,,,,,,,1.557938,196382,53.49,53.49,,,,,,,,,,,,,Dhrystone Fix 1
+figure3,dhrystone,fix2,Fix 2,,,,,,,1.620989,196382,61.69,64.94,,,,,,,,,,,,,Dhrystone Fix 2
+figure3,dhrystone,fix3a,Fix 3A,,,,,,,1.620989,196382,77.11,77.11,,,,,,,,,,,,,Dhrystone Fix 3A
+figure3,dhrystone,fix3b,Fix 3B,,,,,,,1.594123,196382,66.03,66.03,,,,,,,,,,,,,Dhrystone Fix 3B
+figure3,dhrystone,fix3b2,Fix 3B',,,,,,,1.594123,196382,78.41,83.64,,,,,,,,,,,,,Dhrystone Fix 3B'
+figure3,coremark,v0_baseline,Baseline,,,,,,,1.423265,92472291,48.46,50.19,,,,,,,,,,,,,CoreMark baseline
+figure3,coremark,fix1,Fix 1,,,,,,,1.621839,92472291,51.38,51.38,,,,,,,,,,,,,CoreMark Fix 1
+figure3,coremark,fix2,Fix 2,,,,,,,1.658346,92472291,60.30,63.47,,,,,,,,,,,,,CoreMark Fix 2
+figure3,coremark,fix3a,Fix 3A,,,,,,,1.658346,92472291,75.38,75.38,,,,,,,,,,,,,CoreMark Fix 3A
+figure3,coremark,fix3b,Fix 3B,,,,,,,1.650858,92472291,63.76,63.76,,,,,,,,,,,,,CoreMark Fix 3B
+figure3,coremark,fix3b2,Fix 3B',,,,,,,1.650858,92472291,75.72,80.77,,,,,,,,,,,,,CoreMark Fix 3B' (best MIPS strictly 80.77)
+figure4,snake,v0_baseline,Baseline,baseline,68.97,71.43,68.97,,,1.500034,,45.98,47.62,45.98,0.00,,,,,,,,,,,Unoptimized baseline
+figure4,snake,fix1,Fix 1 Alone,fix1-alone,83.33,83.33,83.33,,,1.694596,,49.18,49.18,49.18,6.96,,,,,,,,,,,F1 in isolation
+figure4,snake,ablation-fix2-alone,Fix 2 Alone,fix2-alone,80.00,86.96,80.00,,,1.639614,,48.79,53.03,48.79,6.11,,,,,,,,,,,F2 in isolation
+figure4,snake,ablation-fix3a-alone,Fix 3A Alone,fix3a-alone,86.96,90.91,86.96,,,1.500034,,57.97,60.60,57.97,26.08,,,,,,,,,,,F3A in isolation
+figure4,snake,fix2,Fix 1 + Fix 2,fix1+fix2,100.00,105.26,100.00,,,1.834176,,54.52,57.39,54.52,18.57,,,,,,,,,,,Combined F1 + F2
+figure4,snake,fix3a,Without Fix 3B' (Fix 3A),remove-fix3b2,125.00,125.00,125.00,,,1.834176,,68.15,68.15,68.15,48.22,,,,,,,,,,,Leave-one-out: F1 + F2 + F3A (omitting F3B'); -3.72% vs final
+figure4,snake,fix3b,Fix 3B (Negative),fix3b,105.26,105.26,105.26,,,1.766113,,59.60,59.60,59.60,29.62,,,,,,,,,,,Intermediate negative result
+figure4,snake,ablation-no-fix2,Without Fix 2,remove-fix2,100.00,105.26,100.00,,,1.626533,,61.48,64.72,61.48,33.71,,,,,,,,,,,Leave-one-out: F1 + F3A + F3B'; -13.14% vs final
+figure4,snake,ablation-no-fix3a,Without Fix 3A,remove-fix3a,100.00,105.26,100.00,,,1.766113,,56.62,59.60,56.62,23.14,,,,,,,,,,,Leave-one-out: F1 + F2 + F3B'; -20.00% vs final
+figure4,snake,fix3b2,Complete Optimal Core,final fix3b2,125.00,133.33,125.00,,,1.766113,,70.78,75.50,70.78,53.94,,,,,,,,,,,Full optimal core (F1 + F2 + F3A + F3B')
+figure4,snake,unsupported,Without Fix 1,remove-fix1,,,,,,,,,,,,,,,,,,,,,,Not evaluated in frozen evidence (F1 is foundational retiming register)
+figure4,dhrystone,v0_baseline,Baseline,baseline,68.97,71.43,68.97,,,1.392037,,49.54,51.31,49.54,0.00,,,,,,,,,,,Unoptimized baseline
+figure4,dhrystone,fix1,Fix 1 Alone,fix1-alone,83.33,83.33,83.33,,,1.557938,,53.49,53.49,53.49,7.97,,,,,,,,,,,F1 in isolation
+figure4,dhrystone,ablation-fix2-alone,Fix 2 Alone,fix2-alone,80.00,86.96,80.00,,,1.455088,,54.98,59.76,54.98,10.98,,,,,,,,,,,F2 in isolation
+figure4,dhrystone,ablation-fix3a-alone,Fix 3A Alone,fix3a-alone,86.96,90.91,86.96,,,1.392037,,62.47,65.31,62.47,26.10,,,,,,,,,,,F3A in isolation
+figure4,dhrystone,fix2,Fix 1 + Fix 2,fix1+fix2,100.00,105.26,100.00,,,1.620989,,61.69,64.94,61.69,24.53,,,,,,,,,,,Combined F1 + F2
+figure4,dhrystone,fix3a,Without Fix 3B' (Fix 3A),remove-fix3b2,125.00,125.00,125.00,,,1.620989,,77.11,77.11,77.11,55.65,,,,,,,,,,,Leave-one-out: F1 + F2 + F3A (omitting F3B'); -1.66% vs final
+figure4,dhrystone,fix3b,Fix 3B (Negative),fix3b,105.26,105.26,105.26,,,1.594123,,66.03,66.03,66.03,33.29,,,,,,,,,,,Intermediate negative result
+figure4,dhrystone,ablation-no-fix2,Without Fix 2,remove-fix2,100.00,105.26,100.00,,,1.531072,,65.31,68.75,65.31,31.83,,,,,,,,,,,Leave-one-out: F1 + F3A + F3B'; -16.71% vs final
+figure4,dhrystone,ablation-no-fix3a,Without Fix 3A,remove-fix3a,100.00,105.26,100.00,,,1.594123,,62.73,66.03,62.73,26.62,,,,,,,,,,,Leave-one-out: F1 + F2 + F3B'; -20.00% vs final
+figure4,dhrystone,fix3b2,Complete Optimal Core,final fix3b2,125.00,133.33,125.00,,,1.594123,,78.41,83.64,78.41,58.28,,,,,,,,,,,Full optimal core (F1 + F2 + F3A + F3B')
+figure4,dhrystone,unsupported,Without Fix 1,remove-fix1,,,,,,,,,,,,,,,,,,,,,,Not evaluated in frozen evidence (F1 is foundational retiming register)
+figure4,coremark,v0_baseline,Baseline,baseline,68.97,71.43,68.97,,,1.423265,,48.46,50.19,48.46,0.00,,,,,,,,,,,Unoptimized baseline
+figure4,coremark,fix1,Fix 1 Alone,fix1-alone,83.33,83.33,83.33,,,1.621839,,51.38,51.38,51.38,6.03,,,,,,,,,,,F1 in isolation
+figure4,coremark,ablation-fix2-alone,Fix 2 Alone,fix2-alone,80.00,86.96,80.00,,,1.459772,,54.80,59.57,54.80,13.08,,,,,,,,,,,F2 in isolation
+figure4,coremark,ablation-fix3a-alone,Fix 3A Alone,fix3a-alone,86.96,90.91,86.96,,,1.423265,,61.10,63.87,61.10,26.08,,,,,,,,,,,F3A in isolation
+figure4,coremark,fix2,Fix 1 + Fix 2,fix1+fix2,100.00,105.26,100.00,,,1.658346,,60.30,63.47,60.30,24.43,,,,,,,,,,,Combined F1 + F2
+figure4,coremark,fix3a,Without Fix 3B' (Fix 3A),remove-fix3b2,125.00,125.00,125.00,,,1.658346,,75.38,75.38,75.38,55.55,,,,,,,,,,,Leave-one-out: F1 + F2 + F3A (omitting F3B'); -0.45% vs final
+figure4,coremark,fix3b,Fix 3B (Negative),fix3b,105.26,105.26,105.26,,,1.650858,,63.76,63.76,63.76,31.57,,,,,,,,,,,Intermediate negative result
+figure4,coremark,ablation-no-fix2,Without Fix 2,remove-fix2,100.00,105.26,100.00,,,1.614352,,61.94,65.20,61.94,27.82,,,,,,,,,,,Leave-one-out: F1 + F3A + F3B'; -18.20% vs final; best MIPS 65.20
+figure4,coremark,ablation-no-fix3a,Without Fix 3A,remove-fix3a,100.00,105.26,100.00,,,1.650858,,60.57,63.76,60.57,25.00,,,,,,,,,,,Leave-one-out: F1 + F2 + F3B'; -20.00% vs final
+figure4,coremark,fix3b2,Complete Optimal Core,final fix3b2,125.00,133.33,125.00,,,1.650858,,75.72,80.77,75.72,56.25,,,,,,,,,,,Full optimal core (F1 + F2 + F3A + F3B'); peak best MIPS strictly 80.77
+figure4,coremark,unsupported,Without Fix 1,remove-fix1,,,,,,,,,,,,,,,,,,,,,,Not evaluated in frozen evidence (F1 is foundational retiming register)
+figure5,snake,v0_baseline,Baseline,,68.97,71.43,,,,1.500034,,45.98,47.62,,,,,,,,,,,,,Snake baseline
+figure5,snake,fix1,Fix 1,,83.33,83.33,,,,1.694596,,49.18,49.18,,,,,,,,,,,,,Snake Fix 1
+figure5,snake,fix2,Fix 2,,100.00,105.26,,,,1.834176,,54.52,57.39,,,,,,,,,,,,,Snake Fix 2
+figure5,snake,fix3a,Fix 3A,,125.00,125.00,,,,1.834176,,68.15,68.15,,,,,,,,,,,,,Snake Fix 3A
+figure5,snake,fix3b,Fix 3B,,105.26,105.26,,,,1.766113,,59.60,59.60,,,,,,,,,,,,,Snake Fix 3B
+figure5,snake,fix3b2,Fix 3B',,125.00,133.33,,,,1.766113,,70.78,75.50,,,,,,,,,,,,,Snake Fix 3B'
+figure5,dhrystone,v0_baseline,Baseline,,68.97,71.43,,,,1.392037,,49.54,51.31,,,,,,,,,,,,,Dhrystone baseline
+figure5,dhrystone,fix1,Fix 1,,83.33,83.33,,,,1.557938,,53.49,53.49,,,,,,,,,,,,,Dhrystone Fix 1
+figure5,dhrystone,fix2,Fix 2,,100.00,105.26,,,,1.620989,,61.69,64.94,,,,,,,,,,,,,Dhrystone Fix 2
+figure5,dhrystone,fix3a,Fix 3A,,125.00,125.00,,,,1.620989,,77.11,77.11,,,,,,,,,,,,,Dhrystone Fix 3A
+figure5,dhrystone,fix3b,Fix 3B,,105.26,105.26,,,,1.594123,,66.03,66.03,,,,,,,,,,,,,Dhrystone Fix 3B
+figure5,dhrystone,fix3b2,Fix 3B',,125.00,133.33,,,,1.594123,,78.41,83.64,,,,,,,,,,,,,Dhrystone Fix 3B'
+figure5,coremark,v0_baseline,Baseline,,68.97,71.43,,,,1.423265,,48.46,50.19,,,,,,,,,,,,,CoreMark baseline
+figure5,coremark,fix1,Fix 1,,83.33,83.33,,,,1.621839,,51.38,51.38,,,,,,,,,,,,,CoreMark Fix 1
+figure5,coremark,fix2,Fix 2,,100.00,105.26,,,,1.658346,,60.30,63.47,,,,,,,,,,,,,CoreMark Fix 2
+figure5,coremark,fix3a,Fix 3A,,125.00,125.00,,,,1.658346,,75.38,75.38,,,,,,,,,,,,,CoreMark Fix 3A
+figure5,coremark,fix3b,Fix 3B,,105.26,105.26,,,,1.650858,,63.76,63.76,,,,,,,,,,,,,CoreMark Fix 3B
+figure5,coremark,fix3b2,Fix 3B',,125.00,133.33,,,,1.650858,,75.72,80.77,,,,,,,,,,,,,CoreMark Fix 3B' (best MIPS strictly 80.77)
