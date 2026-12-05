@@ -7,7 +7,7 @@
 
 | Variant | Branch / Tag | Tip / Target Commit (`git for-each-ref`) |
 |:---|:---|:---|
-| `v0_baseline` | `main` | `021d25b2b4fc6f5ac3effe3291d3652178253726` |
+| `v0_baseline` | `v0-baseline (on GitHub; local name main)` | `021d25b2b4fc6f5ac3effe3291d3652178253726` |
 | `fix1` | `fix1-registered-branch-redirect` | `439628fe5940a250b8c7a6eb1a98c524a328fa76` |
 | `fix2` | `fix2-registered-load-forwarding` | `83d72ea746d8dfe08abe1d9ee543f34aba062e56` |
 | `fix3a` | `fix3a-branch-comparator` | `42027668bcbafe5fea90590692f91aa41c254dfb` |
@@ -52,3 +52,4 @@ Open these staged Vivado post-route reports under `evidence/raw_reports/fix3b2/`
 - CoreMark and ablation evidence are on the listed branches, not only in tag `v-final-fix3b2`.
 - `scratch_logs.tar.gz` (266 MB) is not included; its SHA-256 is recorded in `evidence/MANIFEST.csv`.
 - CoreMark numbers are not certified EEMBC scores.
+- CoreMark sources and their licence (`sw/coremark/LICENSE.md`) are on branch `fix3b2-no-ex-dependency` (commit `05237e1`), not on `main`.
