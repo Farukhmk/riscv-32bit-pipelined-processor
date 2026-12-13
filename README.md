@@ -1,7 +1,7 @@
-﻿# From RTL Critical Paths to Pipeline Performance: A Systematic Optimization Study of a Five-Stage RISC-V Processor (ICRFCS-285)
+# From RTL Critical Paths to Pipeline Performance: A Systematic Optimization Study of a Five-Stage RISC-V Processor (ICRFCS-285)
 
 **Authors:** Vidyashree N, Farukh M Kundagol, Hemanth S, Dhruva Jagadeesh  
-**Checked-out Base Commit (`results`):** `69f1f4dc696231a5a50197c67c73cf8f1c71c14b` (staged on local branch `camera-ready-staging`)
+**Checked-out Base Commit (`results`):** `69f1f4dc696231a5a50197c67c73cf8f1c71c14b` (main is derived from results; see git log)
 
 ## Variants, Branches, and Tip Commits
 
@@ -50,7 +50,7 @@ Open these staged Vivado post-route reports under `evidence/raw_reports/fix3b2/`
 ## Licensing & Notes
 - Repository code is licensed under MIT (`LICENSE`) and documentation, tables, and reports under CC BY 4.0 (`LICENSE-DATA.md`); `sw/coremark` keeps its own licence file (`sw/coremark/LICENSE.md`).
 - CoreMark and ablation evidence are on the listed branches, not only in tag `v-final-fix3b2`.
-- `scratch_logs.tar.gz` (266 MB) is not included; its SHA-256 is recorded in `evidence/MANIFEST.csv`.
+- scratch_logs.tar.gz (266 MB) is attached to the GitHub Release for tag v-final-fix3b2; SHA-256 2ed8a4d4f4a71d463c853297aa98c7cbf981495a964e8b710bb95564d4e9f635 (also in evidence/MANIFEST.csv).
 - CoreMark numbers are not certified EEMBC scores.
 - CoreMark sources and their licence (`sw/coremark/LICENSE.md`) are on branch `fix3b2-no-ex-dependency` (commit `05237e1`), not on `main`.
 

@@ -39,7 +39,7 @@ Per strict project guidelines, **no existing testbench checks were modified**. A
   ```
 
 ### 2. Directed Hazard Verification Suite (`run_fix3b2_validation.sh` & `tb_hazard_test.sv`)
-* **Purpose**: Executes the 22-test self-checking directed hazard verification suite (exercising load-use at distances 1/2/3, store-data hazards, branch/JALR dependencies, back-to-back branches/jumps, shadow JAL squashing, and bypass logic) across variants. Also runs bit-for-bit commit-trace equivalence checks for `tests.c` (43/43 pass) and `snake.c`.
+* **Purpose**: Executes the 22-test self-checking directed hazard verification suite (exercising load-use at distances 1/2/3, store-data hazards, branch/JALR dependencies, back-to-back branches/jumps, shadow JAL squashing, and bypass logic) across variants. Also runs bit-for-bit commit-trace equivalence checks for `tests.c` (44/44 pass) and `snake.c`.
 * **Outputs**: Formatted console pass/fail summary and execution logs in `analysis/scratch/`.
 * **How to Rerun Manually (WSL)**:
   ```bash

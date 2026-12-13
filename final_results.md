@@ -123,11 +123,11 @@ To ensure a scientifically valid, normalized power comparison without confoundin
 | Variant | Total Power at 66.67 MHz (W) | Device Static Power (W) | Dynamic Power (W) | Power Delta vs Baseline |
 |:---|:---:|:---:|:---:|:---:|
 | **`v0_baseline`** | **0.145 W** | 0.098 W | 0.047 W | Reference |
-| **`fix1`** | **0.139 W** | 0.098 W | 0.041 W | -4.1% (-6 mW) |
+| **`fix1`** | **0.139 W** | 0.098 W | 0.042 W | -4.1% (-6 mW) |
 | **`fix2`** | **0.136 W** | 0.098 W | 0.038 W | -6.2% (-9 mW) |
-| **`fix3a`** | **0.136 W** | 0.098 W | 0.038 W | -6.2% (-9 mW) |
-| **`fix3b`** | **0.136 W** | 0.098 W | 0.038 W | -6.2% (-9 mW) |
-| **`fix3b2`** | **0.136 W** | 0.098 W | 0.038 W | **-6.2% (-9 mW)** |
+| **`fix3a`** | **0.136 W** | 0.098 W | 0.039 W | -6.2% (-9 mW) |
+| **`fix3b`** | **0.136 W** | 0.098 W | 0.039 W | -6.2% (-9 mW) |
+| **`fix3b2`** | **0.136 W** | 0.098 W | 0.039 W | **-6.2% (-9 mW)** |
 
 ### Power Observations
 1. **Dynamic Power Reduction**: As combinational cross-stage loops are pipelined with registers (`fix1` and `fix2`), false glitches and spurious transitions across the ALU carry chain and memory decoders are suppressed, lowering dynamic power from 47 mW to 38 mW.
