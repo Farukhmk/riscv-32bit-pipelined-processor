@@ -53,6 +53,9 @@ Open these staged Vivado post-route reports under `evidence/raw_reports/fix3b2/`
 - scratch_logs.tar.gz (266 MB) is attached to the GitHub Release for tag v-final-fix3b2; SHA-256 2ed8a4d4f4a71d463c853297aa98c7cbf981495a964e8b710bb95564d4e9f635 (also in evidence/MANIFEST.csv).
 - CoreMark numbers are not certified EEMBC scores.
 - CoreMark sources and their licence (`sw/coremark/LICENSE.md`) are on branch `fix3b2-no-ex-dependency` (commit `05237e1`), not on `main`.
+- sw/dhrystone.c and sw/coremark/ are on branch fix3b2-no-ex-dependency, not on main.
+- Timing summary rows for ablation-fix3a-alone and ablation-no-fix2 are in analysis/sweep_results.csv on their own branches; raw .rpt reports are preserved for ablation-fix3a-alone only.
+- Control-flow event counts and penalties: analysis/workload_results.csv.
 
 ## Naming (paper name -> code name)
 
